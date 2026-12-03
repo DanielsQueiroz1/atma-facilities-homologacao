@@ -650,6 +650,7 @@ footer {
 <script type="module">
 
 import { supabase } from './supabase.js';
+import { requireManager } from './access_guard.js?v=9.6a';
 
 const $ = id => document.getElementById(id);
 
@@ -690,31 +691,9 @@ function check(result) {
 
 async function iniciarSistema() {
 
-    const { data, error } =
-        await supabase.auth.getUser();
-
-    if (error || !data.user) {
-
-        location.replace('./login.html');
-        return;
-
-    }
-
-    profile = check(await supabase
-        .from('profiles')
-        .select('full_name, role, organization_id')
-        .eq('id', data.user.id)
-        .single());
-
-    if (!profile ||
-        !Object.hasOwn(roles, profile.role)) {
-
-        await supabase.auth.signOut();
-
-        location.replace('./login.html');
-        return;
-
-    }
+    const access = await requireManager();
+    if (!access) return;
+    profile = access.profile;
 
     $('reportsMenu').hidden = profile.role !== 'manager';
     $('reportsMenu').style.display = profile.role === 'manager' ? '' : 'none';

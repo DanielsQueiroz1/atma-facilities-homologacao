@@ -40,7 +40,7 @@ form.addEventListener('submit', async (event) => {
             throw new Error('Perfil não encontrado.');
         }
 
-        if (!['manager', 'technician', 'client'].includes(profile.role)) {
+        if (!['manager', 'technician'].includes(profile.role)) {
             await supabase.auth.signOut();
             throw new Error('Perfil não autorizado.');
         }
