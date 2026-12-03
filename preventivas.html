@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[HOMOLOGAÇÃO] ATMA Facilities | Preventivas</title>
-<link rel="stylesheet" href="./preventivas.css?v=11.1">
+<link rel="stylesheet" href="./preventivas.css?v=11.2">
 </head>
 <body>
 <aside id="sidebar" hidden><div class="brand"><strong>ATMA</strong><small>FACILITIES</small><span class="homolog">HOMOLOGAÇÃO · SOMENTE TESTES</span></div>
@@ -15,7 +15,13 @@
 <div class="metrics"><article><span>Total de planos</span><strong id="total">0</strong></article><article><span>Ativos</span><strong id="activeCount">0</strong></article><article><span>Pausados</span><strong id="pausedCount">0</strong></article><article><span>Ativos vencidos</span><strong id="overdueCount">0</strong></article></div>
 <div class="panel"><div class="filters"><label>Pesquisar<input id="search" type="search" placeholder="Plano, cliente, TAG ou técnico"></label><label>Status<select id="filter"><option value="">Todos</option><option value="active">Ativos</option><option value="paused">Pausados</option><option value="inactive">Inativos</option></select></label><button id="refresh" type="button">Atualizar</button></div>
 <div class="tableWrap"><table><thead><tr><th>Plano / cliente</th><th>Equipamento</th><th>Periodicidade</th><th>Próximo vencimento</th><th>Técnico</th><th>Status</th><th>Ações</th></tr></thead><tbody id="plans"></tbody></table></div><p id="empty" class="muted" hidden>Nenhum plano encontrado.</p></div>
-<p class="footnote">V11.1 · Cadastro e consulta de planos. A geração de OS e a execução das tarefas serão disponibilizadas em etapas posteriores. As datas são consultadas do banco, não recalculadas pelo navegador.</p>
+<section class="panel calendarPanel" aria-labelledby="calendarTitle">
+<div class="heading"><div><h2 id="calendarTitle">Calendário preventivo</h2><p class="muted">Vencimentos por mês e geração de OS sob demanda.</p></div><label>Mês de referência<input id="calendarMonth" type="month" required></label></div>
+<p class="warning">A geração é manual pelo gestor. O banco valida a data, impede duplicidade e cria a próxima programação automaticamente. Não inicie as OS preventivas programadas até a liberação da execução V11.3.</p>
+<div id="calendarGrid" class="calendarGrid" aria-label="Calendário de vencimentos"></div>
+<h3>Programações disponíveis para gerar (todos os meses)</h3><p id="eligibleEmpty" class="muted" hidden>Nenhuma programação elegível.</p><div id="eligibleList" class="scheduleList"></div>
+<h3>Programações do mês selecionado</h3><p id="monthEmpty" class="muted" hidden>Nenhuma programação neste mês.</p><div id="monthList" class="scheduleList"></div>
+</section><p class="footnote">V11.2 · As datas são consultadas do banco. Geração automática em segundo plano e execução das tarefas ainda não estão liberadas.</p>
 </div></section></main>
 <dialog id="editor"><form id="planForm"><div class="dialogHead"><h2 id="editorTitle">Novo plano</h2><button type="button" id="closeEditor" aria-label="Fechar">Fechar</button></div>
 <p id="formMessage" role="status" aria-live="polite"></p>
@@ -35,5 +41,5 @@
 </div><p id="editWarning" class="warning" hidden>Uma alteração efetiva cancela a programação pendente sem OS e, se o plano ficar ativo, cria uma nova programação. OS já geradas e programações encerradas são preservadas pelo motor SQL.</p>
 <div class="actions"><button type="button" id="cancelEditor">Voltar</button><button class="primary" id="save" type="submit">Salvar plano</button></div></form></dialog>
 <dialog id="detail"><div class="dialogHead"><h2 id="detailTitle">Detalhes do plano</h2><button type="button" id="closeDetail">Fechar</button></div><div id="detailBody" role="status" aria-live="polite"></div></dialog>
-<script type="module" src="./preventivas.js?v=11.1"></script>
+<script type="module" src="./preventivas.js?v=11.2"></script>
 </body></html>
