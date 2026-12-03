@@ -312,7 +312,7 @@ h2{
 <h2>Atividades preventivas programadas</h2>
 <p id="preventive-progress" role="status">Consultando atividades...</p>
 <button id="preventive-button" type="button" disabled>Abrir atividades preventivas</button>
-<p>V11.3: salve o relatório como rascunho. O envio de preventivas programadas será habilitado na próxima etapa.</p>
+
 </section>
 <section id="photo-panel" hidden>
 <h2>Registro fotográfico</h2><p>Adicione evidências antes, durante e depois da manutenção.</p>
@@ -403,6 +403,7 @@ let reportDirty = false;
 let reportSaving = false;
 let checklistLoading = false;
 let preventiveMode = null;
+let preventiveReady = false;
 $('preventive-button').onclick=()=>{
  if(!current || reportSaving || reportLocked) return;
  if(reportDirty){message('Salve o rascunho antes de abrir as atividades.',true);return;}
@@ -443,6 +444,14 @@ async function loadReturnNotice(){
         $('return-reason').textContent = event.reason || 'Justificativa não informada.';
         $('return-date').textContent = 'Devolvido em: ' + new Date(event.created_at).toLocaleString('pt-BR',{timeZone:'America/Bahia'});
         $('return-notice').hidden = false;
+        if(preventiveMode===true){
+            try{
+                const tasks=check(await supabase.from('work_order_preventive_tasks').select('position,title,required,status').eq('work_order_id',current.id).order('position'));
+                const pending=tasks.filter(t=>t.required && t.status!=='completed');
+                $('return-checklist').textContent=pending.length?'Atividades obrigatórias a concluir: '+pending.map(t=>`${t.position}. ${t.title}`).join('; '):'Confira as atividades e o relatório antes de registrar novas assinaturas.';
+            }catch(e){$('return-checklist').textContent='Não foi possível consultar as atividades. Atualize a página.';}
+            return;
+        }
         try{
             const revisions = check(await supabase.from('checklist_executions')
                 .select('revision,status,revision_requested_at,revision_requested_by,revision_reason')
@@ -464,6 +473,7 @@ async function loadChecklistStatus(){
     if(!current || checklistLoading) return;
 
     checklistLoading = true;
+    preventiveReady = false;
 
     $('checklist-button').disabled = true;
     try{
@@ -475,6 +485,7 @@ async function loadChecklistStatus(){
         $('checklist-panel').hidden=preventiveMode;
         if(preventiveMode){
             const required=tasks.filter(t=>t.required);
+            preventiveReady=required.length>0 && required.every(t=>t.status==='completed');
             $('preventive-progress').textContent=`${required.filter(t=>t.status==='completed').length}/${required.length} atividades obrigatórias concluídas · ${tasks.length} atividades no total`;
             $('preventive-button').disabled=reportLocked;
             return;
@@ -973,8 +984,8 @@ async function init(){
 
     $('photo-panel').hidden = false;
     $('photo-button').disabled = reportLocked;
-    await loadReturnNotice();
     await loadChecklistStatus();
+    await loadReturnNotice();
 
 }
 
@@ -1069,9 +1080,15 @@ $('report').addEventListener('submit',async e=>{
 
 });
 
+function canOpenSignatures(){
+ if(checklistLoading || preventiveMode===null){message('Aguarde a consulta das atividades ou atualize a página.',true);return false;}
+ if(preventiveMode && !preventiveReady){message('Conclua todas as atividades obrigatórias antes de assinar.',true);return false;}
+ if(!current.signature_required){message('OS ainda não autorizada para assinaturas na homologação.',true);return false;}
+ return true;
+}
 $('signature-button').onclick=()=>{
  if(!current || reportLocked || reportSaving) return;
- if(preventiveMode!==false){message('Assinaturas de preventivas programadas serão habilitadas na V11.4.',true);return;}
+ if(!canOpenSignatures()) return;
  if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
  location.href='./assinaturas.html?id='+encodeURIComponent(current.id);
 };
@@ -1079,8 +1096,9 @@ $('signature-button').onclick=()=>{
 
 $('submit-report').addEventListener('click', async ()=>{
     if(!current || reportLocked || reportSaving) return;
-    if(preventiveMode!==false){message('Envio de preventivas programadas reservado à V11.4. Salve o rascunho.',true);return;}
-    if(current.signature_required){
+    if(checklistLoading || preventiveMode===null){message('Aguarde a consulta das atividades ou atualize a página.',true);return;}
+    if(preventiveMode || current.signature_required){
+        if(!canOpenSignatures()) return;
         if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
         location.href='./assinaturas.html?id='+encodeURIComponent(current.id);return;
     }
