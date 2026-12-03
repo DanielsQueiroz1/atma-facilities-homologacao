@@ -308,6 +308,12 @@ h2{
 
 </section>
 
+<section id="preventive-panel" hidden>
+<h2>Atividades preventivas programadas</h2>
+<p id="preventive-progress" role="status">Consultando atividades...</p>
+<button id="preventive-button" type="button" disabled>Abrir atividades preventivas</button>
+<p>V11.3: salve o relatório como rascunho. O envio de preventivas programadas será habilitado na próxima etapa.</p>
+</section>
 <section id="photo-panel" hidden>
 <h2>Registro fotográfico</h2><p>Adicione evidências antes, durante e depois da manutenção.</p>
 <button id="photo-button" type="button">Abrir registro fotográfico</button>
@@ -396,6 +402,12 @@ let reportLocked = false;
 let reportDirty = false;
 let reportSaving = false;
 let checklistLoading = false;
+let preventiveMode = null;
+$('preventive-button').onclick=()=>{
+ if(!current || reportSaving || reportLocked) return;
+ if(reportDirty){message('Salve o rascunho antes de abrir as atividades.',true);return;}
+ location.href='./execucao_preventiva.html?id='+encodeURIComponent(current.id);
+};
 
 function message(text,error=false){
 
@@ -453,10 +465,20 @@ async function loadChecklistStatus(){
 
     checklistLoading = true;
 
-    $('checklist-panel').hidden = false;
     $('checklist-button').disabled = true;
-
     try{
+        // RLS permite consultar somente as atividades da OS atribuída.
+        const tasks=check(await supabase.from('work_order_preventive_tasks')
+            .select('id,required,status').eq('work_order_id',current.id));
+        preventiveMode=tasks.length>0;
+        $('preventive-panel').hidden=!preventiveMode;
+        $('checklist-panel').hidden=preventiveMode;
+        if(preventiveMode){
+            const required=tasks.filter(t=>t.required);
+            $('preventive-progress').textContent=`${required.filter(t=>t.status==='completed').length}/${required.length} atividades obrigatórias concluídas · ${tasks.length} atividades no total`;
+            $('preventive-button').disabled=reportLocked;
+            return;
+        }
 
         const template = check(
             await supabase
@@ -651,6 +673,11 @@ async function loadChecklistStatus(){
         }
 
     }catch(e){
+        preventiveMode=null;
+        $('preventive-panel').hidden=false;
+        $('preventive-progress').textContent='Não foi possível identificar o fluxo: '+e.message;
+        $('preventive-button').disabled=true;
+        $('checklist-panel').hidden=true;
 
         $('checklist-status').textContent =
             'Erro';
@@ -1044,6 +1071,7 @@ $('report').addEventListener('submit',async e=>{
 
 $('signature-button').onclick=()=>{
  if(!current || reportLocked || reportSaving) return;
+ if(preventiveMode!==false){message('Assinaturas de preventivas programadas serão habilitadas na V11.4.',true);return;}
  if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
  location.href='./assinaturas.html?id='+encodeURIComponent(current.id);
 };
@@ -1051,6 +1079,7 @@ $('signature-button').onclick=()=>{
 
 $('submit-report').addEventListener('click', async ()=>{
     if(!current || reportLocked || reportSaving) return;
+    if(preventiveMode!==false){message('Envio de preventivas programadas reservado à V11.4. Salve o rascunho.',true);return;}
     if(current.signature_required){
         if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
         location.href='./assinaturas.html?id='+encodeURIComponent(current.id);return;

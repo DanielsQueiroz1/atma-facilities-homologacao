@@ -374,6 +374,9 @@ async function init(){
         return;
     }
 
+    const preventiveTasks=check(await supabase.from('work_order_preventive_tasks').select('id').eq('work_order_id',current.id).limit(1));
+    if(preventiveTasks.length){location.replace('./execucao_preventiva.html?id='+encodeURIComponent(current.id));return;}
+
     $('back').href =
         './atendimento.html?id=' +
         encodeURIComponent(current.id);
