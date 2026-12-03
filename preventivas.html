@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[HOMOLOGAÇÃO] ATMA Facilities | Preventivas</title>
+<link rel="stylesheet" href="./preventivas.css?v=11.1">
+</head>
+<body>
+<aside id="sidebar" hidden><div class="brand"><strong>ATMA</strong><small>FACILITIES</small><span class="homolog">HOMOLOGAÇÃO · SOMENTE TESTES</span></div>
+<nav aria-label="Menu administrativo"><a href="./index.html">Dashboard</a><a href="./ordens.html">Ordens de Serviço</a><a href="./equipamentos.html">Equipamentos</a><a class="active" aria-current="page" href="./preventivas.html">Preventivas</a><a href="./relatorios.html">Relatórios</a><a href="./clientes.html">Clientes</a><button id="logout" type="button">Sair do sistema</button></nav></aside>
+<main><header id="header" hidden><strong>Planejamento e controle de manutenção</strong><span id="userName"></span></header>
+<section class="content"><p id="message" role="status" aria-live="polite">Validando acesso...</p>
+<div id="app" hidden>
+<div class="heading"><div><h1>Planos de manutenção preventiva</h1><p class="muted">Periodicidade, ativos, responsáveis e próximos vencimentos.</p></div><button id="newPlan" class="primary" type="button">+ Novo plano</button></div>
+<div class="metrics"><article><span>Total de planos</span><strong id="total">0</strong></article><article><span>Ativos</span><strong id="activeCount">0</strong></article><article><span>Pausados</span><strong id="pausedCount">0</strong></article><article><span>Ativos vencidos</span><strong id="overdueCount">0</strong></article></div>
+<div class="panel"><div class="filters"><label>Pesquisar<input id="search" type="search" placeholder="Plano, cliente, TAG ou técnico"></label><label>Status<select id="filter"><option value="">Todos</option><option value="active">Ativos</option><option value="paused">Pausados</option><option value="inactive">Inativos</option></select></label><button id="refresh" type="button">Atualizar</button></div>
+<div class="tableWrap"><table><thead><tr><th>Plano / cliente</th><th>Equipamento</th><th>Periodicidade</th><th>Próximo vencimento</th><th>Técnico</th><th>Status</th><th>Ações</th></tr></thead><tbody id="plans"></tbody></table></div><p id="empty" class="muted" hidden>Nenhum plano encontrado.</p></div>
+<p class="footnote">V11.1 · Cadastro e consulta de planos. A geração de OS e a execução das tarefas serão disponibilizadas em etapas posteriores. As datas são consultadas do banco, não recalculadas pelo navegador.</p>
+</div></section></main>
+<dialog id="editor"><form id="planForm"><div class="dialogHead"><h2 id="editorTitle">Novo plano</h2><button type="button" id="closeEditor" aria-label="Fechar">Fechar</button></div>
+<p id="formMessage" role="status" aria-live="polite"></p>
+<div class="formGrid">
+<label class="wide">Nome do plano<input id="name" required maxlength="200"></label>
+<label class="wide">Descrição<textarea id="description" required maxlength="10000" rows="3"></textarea></label>
+<label>Cliente<select id="customer" required></select></label><label>Equipamento<select id="equipment" required></select></label>
+<label class="wide">Modelo preventivo<select id="template" required></select></label>
+<div class="wide" id="preview" aria-live="polite"></div>
+<label>Intervalo<input id="interval" type="number" min="1" max="365" step="1" required value="1"></label><label>Unidade<select id="unit" required><option value="days">Dias</option><option value="weeks">Semanas</option><option value="months" selected>Meses</option><option value="years">Anos</option></select></label>
+<label>Data inicial<input id="start" type="date" required></label><label id="dueLabel" hidden>Próximo vencimento<input id="due" type="date"></label>
+<label>Antecedência (dias)<input id="advance" type="number" min="0" max="365" step="1" value="7" required></label>
+<label>Prioridade<select id="priority" required><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option><option value="emergency">Emergência</option></select></label>
+<label>Técnico preferencial<select id="technician" required></select></label><label class="check"><input type="checkbox" id="pmoc"> Vinculado ao PMOC</label>
+<label id="statusLabel" hidden>Status<select id="planStatus"><option value="active">Ativo</option><option value="paused">Pausado</option><option value="inactive">Inativo</option></select></label>
+<label id="reasonLabel" class="wide" hidden>Justificativa da alteração<textarea id="reason" maxlength="2000" rows="3"></textarea></label>
+</div><p id="editWarning" class="warning" hidden>Uma alteração efetiva cancela a programação pendente sem OS e, se o plano ficar ativo, cria uma nova programação. OS já geradas e programações encerradas são preservadas pelo motor SQL.</p>
+<div class="actions"><button type="button" id="cancelEditor">Voltar</button><button class="primary" id="save" type="submit">Salvar plano</button></div></form></dialog>
+<dialog id="detail"><div class="dialogHead"><h2 id="detailTitle">Detalhes do plano</h2><button type="button" id="closeDetail">Fechar</button></div><div id="detailBody" role="status" aria-live="polite"></div></dialog>
+<script type="module" src="./preventivas.js?v=11.1"></script>
+</body></html>
