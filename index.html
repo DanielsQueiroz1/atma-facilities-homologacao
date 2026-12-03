@@ -1,0 +1,1163 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[HOMOLOGAÇÃO] ATMA Facilities | Dashboard</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f2f5f8;
+    color: #263445;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    background: #142d45;
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 24px 15px;
+    overflow-y: auto;
+}
+
+.logo {
+    padding: 10px 15px 25px;
+    border-bottom: 1px solid #ffffff25;
+    margin-bottom: 20px;
+}
+
+.logo h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.logo p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #c5d8e8;
+}
+
+.menu button,
+.menu a {
+    display: block;
+    width: 100%;
+    border: none;
+    text-align: left;
+    background: transparent;
+    color: #d5e3ef;
+    padding: 14px 15px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.menu a:hover,
+.menu button:hover,
+.menu .active {
+    background: #285b80;
+    color: white;
+}
+
+.menu button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.main {
+    margin-left: 245px;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e0e5eb;
+}
+
+.user {
+    text-align: right;
+    font-size: 14px;
+}
+
+.user small {
+    display: block;
+    color: #718096;
+    margin-top: 5px;
+}
+
+.content {
+    padding: 30px;
+}
+
+.content h2 {
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: #718096;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 10px #00000008;
+    border-left: 4px solid #285b80;
+}
+
+.card p {
+    font-size: 14px;
+    color: #718096;
+    margin: 0;
+}
+
+.card h3 {
+    font-size: 34px;
+    margin: 15px 0 0;
+}
+
+.blue { border-left-color: #2563eb; }
+.orange { border-left-color: #d97706; }
+.green { border-left-color: #16a34a; }
+.purple { border-left-color: #7c3aed; }
+.red { border-left-color: #dc2626; }
+.emergency { border-left-color: #ea580c; }
+.cyan { border-left-color: #0891b2; }
+.gray { border-left-color: #64748b; }
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px #00000008;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.donut-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    min-height: 230px;
+}
+
+.donut {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: grid;
+    place-items: center;
+}
+
+.donut-center {
+    width: 140px;
+    height: 140px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center strong {
+    font-size: 35px;
+}
+
+.donut-center small {
+    color: #718096;
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.priority-item {
+    margin: 20px 0;
+}
+
+.priority-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.track {
+    height: 12px;
+    background: #edf2f7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    width: 0;
+    border-radius: 10px;
+    transition: width .3s;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e0e5eb;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #f2f5f8;
+    white-space: nowrap;
+}
+
+.tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.tag-open {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.tag-progress {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.tag-completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.tag-emergency {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.tag-neutral {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.primary {
+    background: #285b80;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.primary:disabled {
+    opacity: .5;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.panel-header h3 {
+    margin: 0;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #718096;
+}
+
+.status {
+    color: #16803c;
+    font-size: 14px;
+}
+
+#lastUpdate {
+    font-size: 12px;
+    color: #718096;
+}
+
+#logout {
+    background: #a82b36;
+    margin-top: 25px;
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #718096;
+}
+
+@media(max-width: 1100px) {
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .content {
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .cards {
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h3 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+}
+
+</style>
+<meta name="robots" content="noindex, nofollow">
+<style>
+.atma-homologacao-badge{display:block;width:fit-content;max-width:100%;margin:8px 0 0;padding:5px 8px;border-radius:4px;background:#fde68a;color:#422006;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.3px;text-align:center;overflow-wrap:anywhere}
+.brand .atma-homologacao-badge{margin:10px auto 0}
+</style>
+</head>
+
+<body>
+
+<p id="loading" style="padding:25px">
+    Validando acesso...
+</p>
+
+<div id="app" hidden>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <h1>ATMA</h1>
+        <p>FACILITIES</p>
+        <span class="atma-homologacao-badge">HOMOLOGAÇÃO · SOMENTE TESTES</span>
+    </div>
+
+    <nav class="menu">
+
+        <a class="active" href="./index.html">
+            Dashboard
+        </a>
+
+        <a href="./ordens.html">
+            Ordens de Serviço
+        </a>
+
+        <a href="./equipamentos.html">
+            Equipamentos
+        </a>
+
+        <button disabled>Preventivas</button>
+        <button disabled>Checklists</button>
+        <a id="reportsMenu" href="./relatorios.html" hidden>Relatórios</a>
+<a id="techMenu" href="./tecnico.html" hidden>Meus atendimentos</a>
+        <button disabled>Histórico</button>
+
+        <a href="./clientes.html">
+            Clientes
+        </a>
+
+        <button disabled>Usuários</button>
+        <button disabled>Configurações</button>
+
+        <button id="logout">
+            Sair do sistema
+        </button>
+
+    </nav>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+    <strong>Painel de Controle</strong>
+
+    <div class="user">
+        <strong id="userName">Carregando...</strong>
+        <small id="userRole"></small>
+    </div>
+
+</header>
+
+<section class="content">
+
+<div class="heading">
+
+    <div>
+        <h2>Visão geral</h2>
+        <p class="subtitle" id="welcome">
+            Bem-vindo ao ATMA Facilities.
+        </p>
+    </div>
+
+    <button class="primary" id="refresh">
+        Atualizar painel
+    </button>
+
+</div>
+
+<div class="cards">
+
+    <div class="card blue">
+        <p>OS Abertas</p>
+        <h3 id="openCount">—</h3>
+    </div>
+
+    <div class="card orange">
+        <p>Em execução</p>
+        <h3 id="progressCount">—</h3>
+    </div>
+
+    <div class="card green">
+        <p>OS Concluídas</p>
+        <h3 id="completedCount">—</h3>
+    </div>
+
+    <div class="card purple">
+        <p>Equipamentos</p>
+        <h3 id="equipmentCount">—</h3>
+    </div>
+
+    <div class="card red">
+        <p>OS Atrasadas</p>
+        <h3 id="lateCount">—</h3>
+    </div>
+
+    <div class="card emergency">
+        <p>Emergenciais pendentes</p>
+        <h3 id="emergencyCount">—</h3>
+    </div>
+
+    <div class="card cyan">
+        <p>Clientes</p>
+        <h3 id="customerCount">—</h3>
+    </div>
+
+    <div class="card gray">
+        <p>Backlog de manutenção</p>
+        <h3 id="backlogCount">—</h3>
+    </div>
+
+</div>
+
+<div class="charts">
+
+    <div class="panel">
+
+        <h3>Distribuição das Ordens de Serviço</h3>
+
+        <div class="donut-layout">
+
+            <div class="donut" id="donut">
+                <div class="donut-center">
+                    <strong id="totalOrders">—</strong>
+                    <small>Total de OS</small>
+                </div>
+            </div>
+
+            <div class="legend" id="legend"></div>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Prioridades pendentes</h3>
+
+        <div id="priorityChart"></div>
+
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <h3>Ordens de Serviço recentes</h3>
+
+        <a class="primary" href="./ordens.html">
+            Ver todas as OS
+        </a>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Solicitação</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                    <th>Abertura</th>
+                </tr>
+            </thead>
+
+            <tbody id="recentOrders"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h3>Status do sistema</h3>
+
+    <p class="status" id="connectionStatus"
+       role="status">
+        Verificando conexão...
+    </p>
+
+    <p id="lastUpdate"></p>
+
+</div>
+
+</section>
+
+<footer>
+    ATMA Facilities © 2026 |
+    Sistema de Gestão de Manutenção
+</footer>
+
+</main>
+
+</div>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const $ = id => document.getElementById(id);
+
+let profile = null;
+let updating = false;
+let refreshTimer = null;
+
+const roles = {
+    manager: 'Gestor',
+    technician: 'Técnico',
+    client: 'Cliente'
+};
+
+const statuses = {
+    open: 'Aberta',
+    scheduled: 'Programada',
+    in_progress: 'Em execução',
+    waiting_material: 'Aguardando material',
+    waiting_approval: 'Aguardando aprovação',
+    completed: 'Concluída',
+    cancelled: 'Cancelada'
+};
+
+const priorities = {
+    emergency: 'Emergencial',
+    high: 'Alta',
+    medium: 'Média',
+    low: 'Baixa'
+};
+
+function check(result) {
+
+    if (result.error) throw result.error;
+
+    return result.data;
+
+}
+
+async function iniciarSistema() {
+
+    const { data, error } =
+        await supabase.auth.getUser();
+
+    if (error || !data.user) {
+
+        location.replace('./login.html');
+        return;
+
+    }
+
+    profile = check(await supabase
+        .from('profiles')
+        .select('full_name, role, organization_id')
+        .eq('id', data.user.id)
+        .single());
+
+    if (!profile ||
+        !Object.hasOwn(roles, profile.role)) {
+
+        await supabase.auth.signOut();
+
+        location.replace('./login.html');
+        return;
+
+    }
+
+    $('reportsMenu').hidden = profile.role !== 'manager';
+    $('reportsMenu').style.display = profile.role === 'manager' ? '' : 'none';
+    $('techMenu').hidden = profile.role !== 'technician';
+    $('techMenu').style.display = profile.role === 'technician' ? '' : 'none';
+
+    $('userName').textContent =
+        profile.full_name;
+
+    $('userRole').textContent =
+        roles[profile.role];
+
+    $('welcome').textContent =
+        'Bem-vindo, ' + profile.full_name + '.';
+
+    $('loading').hidden = true;
+    $('app').hidden = false;
+
+    await atualizarDashboard();
+
+    refreshTimer = setInterval(() => {
+
+        if (!document.hidden) {
+            atualizarDashboard();
+        }
+
+    }, 30000);
+
+}
+
+async function atualizarDashboard() {
+
+    if (updating || !profile) return;
+
+    updating = true;
+    $('refresh').disabled = true;
+
+    $('connectionStatus').textContent =
+        'Atualizando informações...';
+
+    $('connectionStatus').style.color =
+        '#718096';
+
+    try {
+
+        const result = await supabase
+            .rpc('dashboard_indicators');
+
+        const indicators = check(result);
+
+        if (!indicators) {
+            throw new Error('Indicadores indisponíveis.');
+        }
+
+        $('openCount').textContent =
+            indicators.open ?? 0;
+
+        $('progressCount').textContent =
+            indicators.in_progress ?? 0;
+
+        $('completedCount').textContent =
+            indicators.completed ?? 0;
+
+        $('equipmentCount').textContent =
+            indicators.equipment ?? 0;
+
+        $('lateCount').textContent =
+            indicators.late ?? 0;
+
+        $('emergencyCount').textContent =
+            indicators.emergency ?? 0;
+
+        $('customerCount').textContent =
+            indicators.customers ?? 0;
+
+        $('backlogCount').textContent =
+            indicators.backlog ?? 0;
+
+        renderDonut(indicators);
+
+        await Promise.all([
+            carregarPrioridades(),
+            carregarOrdensRecentes()
+        ]);
+
+        $('connectionStatus').textContent =
+            'Banco de dados conectado.';
+
+        $('connectionStatus').style.color =
+            '#16803c';
+
+        $('lastUpdate').textContent =
+            'Última atualização: ' +
+            new Date().toLocaleString('pt-BR');
+
+    } catch (error) {
+
+        $('connectionStatus').textContent =
+            'Falha na atualização. Alguns dados podem estar desatualizados.';
+
+        $('connectionStatus').style.color =
+            '#c0392b';
+
+        console.error(error.message);
+
+    } finally {
+
+        updating = false;
+        $('refresh').disabled = false;
+
+    }
+
+}
+
+function renderDonut(data) {
+
+    const total = Number(data.total_os || 0);
+
+    const items = [
+
+        {
+            name: 'Abertas',
+            value: Number(data.open || 0),
+            color: '#2563eb'
+        },
+
+        {
+            name: 'Em execução',
+            value: Number(data.in_progress || 0),
+            color: '#d97706'
+        },
+
+        {
+            name: 'Concluídas',
+            value: Number(data.completed || 0),
+            color: '#16a34a'
+        },
+
+        {
+            name: 'Programadas',
+            value: Number(data.scheduled || 0),
+            color: '#7c3aed'
+        }
+
+    ];
+
+    const sum = items.reduce(
+        (acc, item) => acc + item.value, 0
+    );
+
+    items.push({
+        name: 'Outros status',
+        value: Math.max(0, total - sum),
+        color: '#94a3b8'
+    });
+
+    $('totalOrders').textContent = total;
+
+    const legend = $('legend');
+    legend.replaceChildren();
+
+    let position = 0;
+    const segments = [];
+
+    items.forEach(item => {
+
+        const line = document.createElement('div');
+        line.className = 'legend-item';
+
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = item.color;
+
+        const label = document.createElement('span');
+
+        label.textContent =
+            item.name + ': ' + item.value;
+
+        line.append(dot, label);
+        legend.appendChild(line);
+
+        if (total > 0 && item.value > 0) {
+
+            const start = position;
+
+            position +=
+                (item.value / total) * 100;
+
+            segments.push(
+                `${item.color} ${start}% ${position}%`
+            );
+
+        }
+
+    });
+
+    $('donut').style.background =
+        segments.length
+            ? `conic-gradient(${segments.join(',')})`
+            : '#e2e8f0';
+
+}
+
+async function carregarPrioridades() {
+
+    const items = [
+
+        {
+            key: 'emergency',
+            label: 'Emergencial',
+            color: '#dc2626'
+        },
+
+        {
+            key: 'high',
+            label: 'Alta',
+            color: '#ea580c'
+        },
+
+        {
+            key: 'medium',
+            label: 'Média',
+            color: '#eab308'
+        },
+
+        {
+            key: 'low',
+            label: 'Baixa',
+            color: '#16a34a'
+        }
+
+    ];
+
+    const counts = await Promise.all(
+
+        items.map(async item => {
+
+            const result = await supabase
+                .from('work_orders')
+                .select('id', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq(
+                    'organization_id',
+                    profile.organization_id
+                )
+                .eq('priority', item.key)
+                .not(
+                    'status',
+                    'in',
+                    '(completed,cancelled)'
+                );
+
+            if (result.error) throw result.error;
+
+            return result.count ?? 0;
+
+        })
+
+    );
+
+    const total = counts.reduce(
+        (acc, value) => acc + value, 0
+    );
+
+    const container = $('priorityChart');
+    container.replaceChildren();
+
+    items.forEach((item, index) => {
+
+        const count = counts[index];
+
+        const percent = total
+            ? (count / total) * 100
+            : 0;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'priority-item';
+
+        const label = document.createElement('div');
+        label.className = 'priority-label';
+
+        const name = document.createElement('span');
+        name.textContent = item.label;
+
+        const number = document.createElement('strong');
+        number.textContent = count;
+
+        label.append(name, number);
+
+        const track = document.createElement('div');
+        track.className = 'track';
+
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.background = item.color;
+        bar.style.width = percent + '%';
+
+        track.appendChild(bar);
+        wrapper.append(label, track);
+        container.appendChild(wrapper);
+
+    });
+
+}
+
+async function carregarOrdensRecentes() {
+
+    const orders = check(await supabase
+        .from('work_orders')
+        .select(`
+            os_number,
+            title,
+            priority,
+            status,
+            created_at
+        `)
+        .eq(
+            'organization_id',
+            profile.organization_id
+        )
+        .order('created_at', {
+            ascending: false
+        })
+        .limit(5));
+
+    const tbody = $('recentOrders');
+
+    tbody.replaceChildren();
+
+    if (!orders.length) {
+
+        const cell = tbody
+            .insertRow()
+            .insertCell();
+
+        cell.colSpan = 5;
+        cell.className = 'empty';
+
+        cell.textContent =
+            'Nenhuma Ordem de Serviço cadastrada.';
+
+        return;
+
+    }
+
+    orders.forEach(order => {
+
+        const row = tbody.insertRow();
+
+        row.insertCell().textContent =
+            'OS-' +
+            String(order.os_number).padStart(6, '0');
+
+        row.insertCell().textContent =
+            order.title;
+
+        const priorityCell = row.insertCell();
+
+        const priorityTag =
+            document.createElement('span');
+
+        priorityTag.className =
+            order.priority === 'emergency'
+                ? 'tag tag-emergency'
+                : 'tag tag-neutral';
+
+        priorityTag.textContent =
+            priorities[order.priority] ||
+            order.priority;
+
+        priorityCell.appendChild(priorityTag);
+
+        const statusCell = row.insertCell();
+
+        const statusTag =
+            document.createElement('span');
+
+        const statusClasses = {
+            open: 'tag-open',
+            in_progress: 'tag-progress',
+            completed: 'tag-completed'
+        };
+
+        statusTag.className =
+            'tag ' +
+            (statusClasses[order.status] ||
+                'tag-neutral');
+
+        statusTag.textContent =
+            statuses[order.status] ||
+            order.status;
+
+        statusCell.appendChild(statusTag);
+
+        row.insertCell().textContent =
+            new Date(order.created_at)
+                .toLocaleDateString('pt-BR');
+
+    });
+
+}
+
+$('refresh').addEventListener(
+    'click',
+    atualizarDashboard
+);
+
+$('logout').addEventListener(
+    'click',
+    async () => {
+
+        const { error } =
+            await supabase.auth.signOut();
+
+        if (error) {
+
+            alert(
+                'Não foi possível encerrar a sessão.'
+            );
+
+            return;
+
+        }
+
+        clearInterval(refreshTimer);
+
+        location.replace('./login.html');
+
+    }
+);
+
+iniciarSistema().catch(error => {
+
+    $('loading').textContent =
+        'Erro ao iniciar o sistema. Atualize a página.';
+
+    console.error(error.message);
+
+});
+
+</script>
+
+</body>
+</html>
