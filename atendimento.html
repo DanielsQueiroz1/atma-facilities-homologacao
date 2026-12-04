@@ -382,6 +382,7 @@ h2{
         Salvar rascunho
     </button>
 
+    <p id="signature-policy" role="status"></p>
     <button id="signature-button" type="button" hidden>Conferir e assinar relatório</button>
     <button id="submit-report" type="button" style="background:#16803c">
         Enviar para aprovação
@@ -956,7 +957,11 @@ async function init(){
 
     $('details').hidden = false;
     $('report').hidden = false;
-    $('signature-button').hidden = !current.signature_required;
+    $('signature-button').hidden = current.signature_required !== true;
+    $('signature-policy').textContent = current.signature_required === true
+        ? 'Assinaturas obrigatórias — técnico e cliente (ou justificativa de ausência do cliente).'
+        : current.signature_required === false ? 'Assinaturas dispensadas pelo gestor.' : 'Regra de assinaturas indisponível. Atualize a página.';
+    $('submit-report').textContent = current.signature_required === true ? 'Conferir assinaturas e enviar para aprovação' : 'Enviar para aprovação';
 
     reportLocked = Boolean(
         r && r.status !== 'draft'
@@ -1083,7 +1088,7 @@ $('report').addEventListener('submit',async e=>{
 function canOpenSignatures(){
  if(checklistLoading || preventiveMode===null){message('Aguarde a consulta das atividades ou atualize a página.',true);return false;}
  if(preventiveMode && !preventiveReady){message('Conclua todas as atividades obrigatórias antes de assinar.',true);return false;}
- if(!current.signature_required){message('OS ainda não autorizada para assinaturas na homologação.',true);return false;}
+ if(current.signature_required !== true){message('Esta OS não exige assinaturas ou a regra está indisponível.',true);return false;}
  return true;
 }
 $('signature-button').onclick=()=>{
@@ -1097,7 +1102,9 @@ $('signature-button').onclick=()=>{
 $('submit-report').addEventListener('click', async ()=>{
     if(!current || reportLocked || reportSaving) return;
     if(checklistLoading || preventiveMode===null){message('Aguarde a consulta das atividades ou atualize a página.',true);return;}
-    if(preventiveMode || current.signature_required){
+    if(typeof current.signature_required !== 'boolean'){message('Regra de assinaturas indisponível. Atualize a página.',true);return;}
+    if(preventiveMode && !preventiveReady){message('Conclua todas as atividades obrigatórias antes de enviar.',true);return;}
+    if(current.signature_required === true){
         if(!canOpenSignatures()) return;
         if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
         location.href='./assinaturas.html?id='+encodeURIComponent(current.id);return;
