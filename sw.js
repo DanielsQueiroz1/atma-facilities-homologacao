@@ -1,7 +1,5 @@
-// V14.2: network only; no operational data stored by this worker.
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || !event.request.mode || event.request.mode !== 'navigate' || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(event.request, {cache:'no-store'}).catch(() => new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATMA Mobile</title><body><h1>Sem conexão</h1><p>Conecte-se à internet para acessar suas ordens de serviço.</p><button onclick="location.reload()">Tentar novamente</button></body></html>', {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'},status:503})));
-});
+const CACHE='atma-offline-v146a';
+const FILES=['./offline.html','./offline.js'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting();})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('atma-offline-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;const allowed=FILES.some(f=>new URL(f,self.registration.scope).href===u.href);if(allowed){e.respondWith(fetch(r).catch(()=>caches.open(CACHE).then(c=>c.match(r))));return;}if(r.mode==='navigate')e.respondWith(fetch(r).catch(()=>caches.open(CACHE).then(c=>c.match('./offline.html'))));});
