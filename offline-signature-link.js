@@ -1,0 +1,1 @@
+document.getElementById('signature-open').onclick=()=>{const id=document.getElementById('order').value;if(id)location.href='./offline-signatures.html?id='+encodeURIComponent(id);};
