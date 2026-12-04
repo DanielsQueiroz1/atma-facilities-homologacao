@@ -370,6 +370,16 @@ placeholder="Ex.: Equipamento não está refrigerando">
 </select>
 </div>
 
+<div id="signatureRequirementField">
+<label for="signature_required">Obrigatoriedade das assinaturas *</label>
+<select id="signature_required" required>
+    <option value="">Selecione...</option>
+    <option value="true">Sim — assinaturas obrigatórias</option>
+    <option value="false">Não — assinaturas opcionais</option>
+</select>
+<small>Definida na abertura da OS.</small>
+</div>
+
 <div class="full">
 <label>Descrição da solicitação *</label>
 <textarea id="description" required></textarea>
@@ -815,6 +825,8 @@ function editar(order) {
 
     if (profile?.role !== 'manager' || ['completed','cancelled','waiting_approval'].includes(order.status)) return;
     editingId = order.id;
+    $('signature_required').disabled = true;
+    $('signature_required').value = typeof order.signature_required === 'boolean' ? String(order.signature_required) : '';
     statusOptions(order);
     $('assignButton').hidden = true;
     $('technician_id').disabled = !['open','scheduled'].includes(order.status) || !!order.started_at;
@@ -849,6 +861,7 @@ function limpar() {
     $('technician_id').disabled = false;
     ['customer_id','equipment_id','maintenance_type'].forEach(f => $(f).disabled = false);
     $('osForm').reset();
+    $('signature_required').disabled = false;
     statusOptions();
 
     filterEquipment();
@@ -871,6 +884,9 @@ $('osForm').addEventListener('submit', async event => {
         const old = orders.find(o => o.id === editingId);
         if (!old || !['open','scheduled','in_progress','waiting_material'].includes(old.status)) { message('OS indisponível para edição.'); return; }
     } else {
+        const signatureChoice = $('signature_required').value;
+        if (!['true','false'].includes(signatureChoice)) { message('Defina a obrigatoriedade das assinaturas.'); return; }
+        payload.signature_required = signatureChoice === 'true';
         payload.customer_id = $('customer_id').value;
         payload.equipment_id = $('equipment_id').value || null;
         payload.maintenance_type = $('maintenance_type').value;
@@ -910,7 +926,8 @@ $('osForm').addEventListener('submit', async event => {
                 p_description: payload.description,
                 p_maintenance_type: payload.maintenance_type,
                 p_priority: payload.priority,
-                p_due_at: payload.due_at
+                p_due_at: payload.due_at,
+                p_signature_required: payload.signature_required
             });
         }
 

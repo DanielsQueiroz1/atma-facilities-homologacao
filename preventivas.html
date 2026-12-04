@@ -41,5 +41,18 @@
 </div><p id="editWarning" class="warning" hidden>Uma alteração efetiva cancela a programação pendente sem OS e, se o plano ficar ativo, cria uma nova programação. OS já geradas e programações encerradas são preservadas pelo motor SQL.</p>
 <div class="actions"><button type="button" id="cancelEditor">Voltar</button><button class="primary" id="save" type="submit">Salvar plano</button></div></form></dialog>
 <dialog id="detail"><div class="dialogHead"><h2 id="detailTitle">Detalhes do plano</h2><button type="button" id="closeDetail">Fechar</button></div><div id="detailBody" role="status" aria-live="polite"></div></dialog>
-<script type="module" src="./preventivas.js?v=11.2"></script>
+<dialog id="signatureDialog" aria-labelledby="signatureDialogTitle">
+<form id="signatureForm">
+<div class="dialogHead"><h2 id="signatureDialogTitle">Gerar OS preventiva</h2></div>
+<p id="signatureContext"></p>
+<label for="preventiveSignature">Obrigatoriedade das assinaturas *</label>
+<select id="preventiveSignature" required>
+<option value="">Selecione...</option>
+<option value="true">Sim — assinaturas obrigatórias</option>
+<option value="false">Não — assinaturas opcionais</option>
+</select>
+<p class="muted">A próxima programação será criada pelo banco.</p>
+<div class="actions"><button type="button" id="cancelSignature">Cancelar</button><button type="submit" class="primary">Gerar OS</button></div>
+</form></dialog>
+<script type="module" src="./preventivas.js?v=13.2"></script>
 </body></html>

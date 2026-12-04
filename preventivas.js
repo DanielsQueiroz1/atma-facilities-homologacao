@@ -42,7 +42,27 @@ function scheduleCard(s,allowAction=true){const p=lookup(plans,s.maintenance_pla
 function renderCalendar(){const grid=$('calendarGrid');if(!grid)return;const month=$('calendarMonth').value;const valid=/^\d{4}-(0[1-9]|1[0-2])$/.test(month);grid.replaceChildren();$('eligibleList').replaceChildren();$('monthList').replaceChildren();const ordered=[...scheduleRows].sort((a,b)=>a.scheduled_date.localeCompare(b.scheduled_date)||a.occurrence_number-b.occurrence_number);const eligible=ordered.filter(s=>isEligible(s,lookup(plans,s.maintenance_plan_id)));for(const s of eligible)$('eligibleList').append(scheduleCard(s));$('eligibleEmpty').hidden=eligible.length>0;
  const monthly=valid?ordered.filter(s=>s.scheduled_date.startsWith(month+'-')):[];for(const s of monthly)$('monthList').append(scheduleCard(s));$('monthEmpty').hidden=monthly.length>0;if(!valid)return;
  const [y,m]=month.split('-').map(Number);if(y<100||y>9999)return;const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();const days=new Date(Date.UTC(y,m,0)).getUTCDate();for(const label of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'])grid.append(node('div',label,'weekday'));for(let i=0;i<first;i++)grid.append(node('div','','calendarBlank'));for(let d=1;d<=days;d++){const date=month+'-'+String(d).padStart(2,'0');const day=node('div','','calendarDay'+(date===today()?' today':''));day.append(node('strong',String(d)));const entries=monthly.filter(s=>s.scheduled_date===date);for(const s of entries){const p=lookup(plans,s.maintenance_plan_id);const label=node('span',`${p?.name||'Plano'} · ${scheduleNames[s.status]||s.status}`,'calendarEvent '+s.status);label.title=label.textContent;day.append(label);}grid.append(day);}}
-async function generateSchedule(id){if(busy||needsRefresh||!ready)return;const s=lookup(scheduleRows,id),p=lookup(plans,s?.maintenance_plan_id);if(!s||!isEligible(s,p))return;if(!confirm(`Gerar OS preventiva para ${p.name}, vencimento ${dateLabel(s.scheduled_date)}? A próxima programação será criada pelo banco.`))return;setBusy(true);message('message','Gerando OS no Supabase...');let confirmed=false;try{const result=check(await supabase.rpc('generate_preventive_order_from_calendar',{p_maintenance_schedule_id:id}));if(result?.success!==true||!result.work_order_id||!result.next_schedule_id)throw new Error('Resposta sem confirmação completa da geração.');confirmed=true;needsRefresh=true;await load();const generated=lookup(scheduleRows,id),next=lookup(scheduleRows,result.next_schedule_id);if(generated?.work_order_id!==result.work_order_id||generated.status!=='generated'||next?.status!=='pending'||next.maintenance_plan_id!==p.id)throw new Error('Não foi possível confirmar a OS e a próxima programação na consulta.');message('message',`OS-${String(result.os_number).padStart(6,'0')} gerada. Próximo vencimento: ${dateLabel(result.next_due_date)}.`,'success');}catch(e){needsRefresh=true;message('message',(confirmed?'O servidor respondeu com sucesso, mas a conferência falhou. ':'Geração não confirmada. ')+(e.message||'Erro desconhecido')+' Atualize a lista antes de tentar novamente.','error');}finally{setBusy(false);}}
+let pendingSignatureSchedule = null;
+function generateSchedule(id){
+ if(busy||needsRefresh||!ready||$('signatureDialog').open)return;
+ const s=lookup(scheduleRows,id),p=lookup(plans,s?.maintenance_plan_id);
+ if(!s||!isEligible(s,p))return;
+ pendingSignatureSchedule=id;
+ $('signatureForm').reset();
+ $('signatureContext').textContent=`${p.name} · Vencimento ${dateLabel(s.scheduled_date)}`;
+ $('signatureDialog').showModal();
+}
+$('cancelSignature').onclick=()=>{pendingSignatureSchedule=null;$('signatureDialog').close();};
+$('signatureDialog').addEventListener('cancel',()=>{pendingSignatureSchedule=null;});
+$('signatureForm').onsubmit=e=>{
+ e.preventDefault();
+ const value=$('preventiveSignature').value,id=pendingSignatureSchedule;
+ if(!id||!['true','false'].includes(value))return;
+ pendingSignatureSchedule=null;
+ $('signatureDialog').close();
+ void executeSchedule(id,value==='true');
+};
+async function executeSchedule(id,signatureRequired){if(busy||needsRefresh||!ready)return;const s=lookup(scheduleRows,id),p=lookup(plans,s?.maintenance_plan_id);if(!s||!isEligible(s,p))return;if(typeof signatureRequired!=='boolean')return;setBusy(true);message('message','Gerando OS no Supabase...');let confirmed=false;try{const result=check(await supabase.rpc('generate_preventive_order_from_calendar',{p_maintenance_schedule_id:id,p_signature_required:signatureRequired}));if(result?.success!==true||!result.work_order_id||!result.next_schedule_id)throw new Error('Resposta sem confirmação completa da geração.');confirmed=true;needsRefresh=true;await load();const generated=lookup(scheduleRows,id),next=lookup(scheduleRows,result.next_schedule_id);if(generated?.work_order_id!==result.work_order_id||generated.status!=='generated'||next?.status!=='pending'||next.maintenance_plan_id!==p.id)throw new Error('Não foi possível confirmar a OS e a próxima programação na consulta.');message('message',`OS-${String(result.os_number).padStart(6,'0')} gerada. Próximo vencimento: ${dateLabel(result.next_due_date)}.`,'success');}catch(e){needsRefresh=true;message('message',(confirmed?'O servidor respondeu com sucesso, mas a conferência falhou. ':'Geração não confirmada. ')+(e.message||'Erro desconhecido')+' Atualize a lista antes de tentar novamente.','error');}finally{setBusy(false);}}
 
 function render(){
  $('total').textContent=plans.length; $('activeCount').textContent=plans.filter(p=>p.status==='active').length; $('pausedCount').textContent=plans.filter(p=>p.status==='paused').length; $('overdueCount').textContent=plans.filter(p=>p.status==='active'&&p.next_due_date<today()).length;
