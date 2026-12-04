@@ -488,7 +488,7 @@ footer {
 
 <header class="topbar">
 
-    <strong>Painel de Controle</strong>
+    <strong>Painel de Controle</strong><span id="atma-notification-host"></span>
 
     <div class="user">
         <strong id="userName">Carregando...</strong>
@@ -648,6 +648,7 @@ footer {
 </div>
 
 <script type="module">
+import {mountNotifications} from "./notifications.js?v=14.7b";
 
 import { supabase } from './supabase.js';
 import { requireManager } from './access_guard.js?v=9.6a';
@@ -711,6 +712,7 @@ async function iniciarSistema() {
 
     $('loading').hidden = true;
     $('app').hidden = false;
+    mountNotifications(supabase, profile);
 
     await atualizarDashboard();
 
