@@ -20,6 +20,7 @@ function group(parent,title){const section=el('div');section.className='report-g
 async function content(c,hash,archived=false){
  const box=$('content');box.replaceChildren(el('h3',archived?'Relatório técnico arquivado':'Relatório para conferência'));box.hidden=false;
  if(!c){box.append(el('p','Conteúdo assinado indisponível.'));return;}
+ if(c.hash_version===3&&(!Array.isArray(c.checklist_photo_links)||!c.checklist_photo_links.length||c.checklist_photo_links.some(l=>!(c.photos||[]).some(f=>f.id===l.photo_id&&f.photo_type===l.photo_type))))throw Error('Evidências do checklist V3 incompletas.');
  const w=c.work_order||{},cl=c.customer||{},eq=c.equipment,t=c.technician||{},r=c.report||{};
  const head=el('div');head.className='report-head';head.append(el('strong','OS-'+String(w.os_number??'').padStart(6,'0')),el('h3',display(w.title)),el('p',archived?'Conteúdo preservado na aprovação':'Confira as informações antes de assinar.'));box.append(head);
  fields(group(box,'Identificação do atendimento'),[['Descrição',w.description],['Tipo de manutenção',translated(w.maintenance_type)],['Técnico responsável',t.full_name]]);
@@ -41,7 +42,7 @@ async function content(c,hash,archived=false){
  }
  async function gallery(title,files,historical=false){
  const photos=group(box,title);if(!files.length)photos.append(el('p','Nenhuma fotografia registrada.'));const grid=el('div');grid.className='report-photos';photos.append(grid);
- for(const f of files){const card=el('figure');card.append(el('strong',translated(f.photo_type)));const associated=historical?(c.preventive_revisions||[]).filter(r=>(r.photos_snapshot||[]).some(p=>p.photo_id===f.id)).map(r=>`Atividade ${r.task_snapshot?.position}, revisão ${r.revision_number}`):(c.preventive_tasks||[]).filter(t=>(t.photo_ids||[]).includes(f.id)).map(t=>`Atividade ${t.position}`);const caption=el('figcaption',[f.caption||'Sem legenda',...associated].join(' · '));card.append(caption);grid.append(card);const url=prepared.images[f.storage_path];if(!url)throw Error('Fotografia não preparada.');const img=el('img');img.alt=f.caption||'Evidência fotográfica';img.src=url;card.insertBefore(img,caption);await img.decode();}
+ for(const f of files){const card=el('figure');card.append(el('strong',translated(f.photo_type)));const associated=historical?(c.preventive_revisions||[]).filter(r=>(r.photos_snapshot||[]).some(p=>p.photo_id===f.id)).map(r=>`Atividade ${r.task_snapshot?.position}, revisão ${r.revision_number}`):(c.preventive_tasks||[]).filter(t=>(t.photo_ids||[]).includes(f.id)).map(t=>`Atividade ${t.position}`);const caption=el('figcaption',[f.caption||'Sem legenda',...associated,...(c.checklist_photo_links||[]).filter(l=>l.photo_id===f.id).map(l=>`Checklist: ${l.question} | revisão ${l.revision} | ${l.is_current?'vigente':'histórica'}`)].join(' · '));card.append(caption);grid.append(card);const url=prepared.images[f.storage_path];if(!url)throw Error('Fotografia não preparada.');const img=el('img');img.alt=f.caption||'Evidência fotográfica';img.src=url;card.insertBefore(img,caption);await img.decode();}
  }
  await gallery('Evidências fotográficas',c.photos||[]);
  if(c.historical_photos?.length)await gallery('Evidências históricas',c.historical_photos,true);

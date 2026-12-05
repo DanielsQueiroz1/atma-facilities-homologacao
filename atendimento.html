@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -393,6 +392,11 @@ h2{
 </main>
 
 <script type="module">
+async function assertNoPendingPhotos(order){
+ const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('atma-offline-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Não foi possível verificar as fotografias locais.'));r.onblocked=()=>reject(Error('Banco local bloqueado.'));});
+ try{const rows=await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readonly'),r=tx.objectStore('photos').getAll();tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(Error('Falha na leitura das fotografias locais.'));});if(rows.some(v=>v.order===order))throw Error('Existem fotografias locais pendentes nesta OS. Sincronize em Rascunhos locais antes de continuar.');}finally{db.close();}
+}
+
 
 import {supabase, CHECKLIST_TEMPLATE_ID as TEMPLATE_ID} from './supabase.js';
 
@@ -1091,9 +1095,10 @@ function canOpenSignatures(){
  if(current.signature_required !== true){message('Esta OS não exige assinaturas ou a regra está indisponível.',true);return false;}
  return true;
 }
-$('signature-button').onclick=()=>{
+$('signature-button').onclick=async()=>{
  if(!current || reportLocked || reportSaving) return;
  if(!canOpenSignatures()) return;
+ try{await assertNoPendingPhotos(current.id);}catch(e){message(e.message,true);return;}
  if(reportDirty){message('Salve o rascunho antes de assinar.',true);return;}
  location.href='./assinaturas.html?id='+encodeURIComponent(current.id);
 };
@@ -1102,6 +1107,7 @@ $('signature-button').onclick=()=>{
 $('submit-report').addEventListener('click', async ()=>{
     if(!current || reportLocked || reportSaving) return;
     if(checklistLoading || preventiveMode===null){message('Aguarde a consulta das atividades ou atualize a página.',true);return;}
+    try{await assertNoPendingPhotos(current.id);}catch(e){message(e.message,true);return;}
     if(typeof current.signature_required !== 'boolean'){message('Regra de assinaturas indisponível. Atualize a página.',true);return;}
     if(preventiveMode && !preventiveReady){message('Conclua todas as atividades obrigatórias antes de enviar.',true);return;}
     if(current.signature_required === true){
@@ -1140,6 +1146,7 @@ $('submit-report').addEventListener('click', async ()=>{
         check(await supabase.rpc('save_maintenance_report',payload));
         saved = true;
         reportDirty = false;
+        await assertNoPendingPhotos(current.id);
         check(await supabase.rpc('submit_work_order',{
             p_work_order_id: current.id
         }));

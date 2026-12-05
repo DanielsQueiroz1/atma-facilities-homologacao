@@ -1,4 +1,4 @@
-const CACHE='atma-offline-v146c';
+const CACHE='atma-offline-v177b7b';
 const FILES=['./offline.html','./offline.js','./offline-checklist.js','./offline-preventive.js','./offline-photos.js','./offline-signatures.html','./offline-signatures.js','./offline-signature-link.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('atma-offline-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
