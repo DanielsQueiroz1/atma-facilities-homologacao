@@ -69,3 +69,120 @@ button:disabled {
 }
 
 /* ===== FIM V17.13G.4C ===== */
+
+/* ===== V17.13G.5A ===== */
+
+.user-dialog {
+    width: min(650px, calc(100% - 30px));
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border: 0;
+    border-radius: 12px;
+    color: #263445;
+    background: white;
+    box-shadow: 0 15px 50px #00000030;
+}
+
+.user-dialog::backdrop {
+    background: #142d4580;
+}
+
+.dialog-heading,
+.dialog-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.dialog-heading h2 {
+    margin: 0;
+}
+
+.create-user-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.user-full {
+    grid-column: 1 / -1;
+}
+
+.create-user-grid label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.create-user-grid input:not([type="checkbox"]),
+.create-user-grid select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd5df;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.create-user-grid .user-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.password-rules,
+.user-information {
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+    background: #f2f5f8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.password-rules ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.password-rules li {
+    color: #718096;
+}
+
+.password-rules li.valid {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.secondary-button {
+    border: 1px solid #ccd5df;
+    background: white;
+    color: #263445;
+    border-radius: 7px;
+    padding: 11px 15px;
+    cursor: pointer;
+}
+
+#createUserMessage {
+    color: #92400e;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    .create-user-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-dialog {
+        padding: 18px;
+    }
+
+    .dialog-actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* ===== FIM V17.13G.5A ===== */
