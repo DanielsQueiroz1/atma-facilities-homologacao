@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { requireManager } from './access_guard.js?v=9.6a';
+import { requireManager } from './access_guard.js?v=17.13f19e4c';
 
 const $ = id => document.getElementById(id);
 const node = (tag, text='', cls='') => { const e=document.createElement(tag); e.textContent=text; if(cls)e.className=cls; return e; };

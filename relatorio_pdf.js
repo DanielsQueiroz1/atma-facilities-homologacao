@@ -1,5 +1,5 @@
 import {supabase} from './supabase.js';
-import {requireManager} from './access_guard.js?v=9.6a';
+import {requireManager} from './access_guard.js?v=17.13f19e4c';
 const $=id=>document.getElementById(id), id=new URLSearchParams(location.search).get('id');
 const check=r=>{if(r.error)throw r.error;return r.data;};
 const labels={preventive:'Preventiva',corrective:'Corretiva',predictive:'Preditiva',inspection:'Inspeção',installation:'Instalação',operational:'Operacional',partially_operational:'Parcialmente operacional',inoperative:'Inoperante',pending:'Pendente',compliant:'Conforme',non_compliant:'Não conforme',not_applicable:'Não aplicável',before:'Antes',during:'Durante',after:'Depois',performed:'Realizado',not_performed:'Não realizado',good:'Bom',regular:'Regular',bad:'Ruim',answered:'Respondida',completed:'Concluída',verification:'Verificação',measurement:'Medição',condition:'Condição',photo:'Fotografia',text:'Texto'};

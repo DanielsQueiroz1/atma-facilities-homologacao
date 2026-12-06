@@ -10,6 +10,20 @@ export async function requireManager() {
         return null;
     }
 
+    const state = await supabase.rpc(
+        'atma_get_my_account_state'
+    );
+
+    if (
+        state.error ||
+        state.data?.success !== true ||
+        state.data?.operational_access !== true ||
+        state.data?.user_id !== user.id
+    ) {
+        location.replace('./login.html');
+        return null;
+    }
+
     const result = await supabase.from('profiles')
         .select('id, full_name, role, organization_id')
         .eq('id', user.id)

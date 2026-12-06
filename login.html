@@ -133,7 +133,7 @@
 
     <div class="login-card">
 
-        <h2>Acesse sua conta</h2>
+        <h2 id="loginTitle">Acesse sua conta</h2>
 
         <form id="loginForm">
 
@@ -159,6 +159,74 @@
 
         </form>
 
+        <form id="passwordChangeForm" hidden>
+
+            <h2>Alteração obrigatória de senha</h2>
+
+            <p style="font-size:14px;color:#526477">
+                Altere sua senha temporária antes
+                de acessar o sistema.
+            </p>
+
+            <label for="currentPassword">
+                Senha temporária
+            </label>
+
+            <input type="password"
+                   id="currentPassword"
+                   autocomplete="current-password"
+                   required>
+
+            <label for="newPassword">
+                Nova senha
+            </label>
+
+            <input type="password"
+                   id="newPassword"
+                   autocomplete="new-password"
+                   minlength="6"
+                   required>
+
+            <label for="confirmPassword">
+                Confirmar nova senha
+            </label>
+
+            <input type="password"
+                   id="confirmPassword"
+                   autocomplete="new-password"
+                   minlength="6"
+                   required>
+
+            <p style="font-size:12px;color:#526477">
+                Mínimo de 6 caracteres, incluindo
+                letra maiúscula, letra minúscula
+                e número. Símbolos são opcionais.
+            </p>
+
+            <button id="changePasswordButton"
+                    type="submit">
+                ALTERAR SENHA
+            </button>
+
+            <button id="cancelPasswordChange"
+                    type="button"
+                    style="background:#526477;margin-top:10px">
+                VOLTAR AO LOGIN
+            </button>
+
+            <p id="passwordMessage"
+               role="status"
+               style="font-size:13px;color:#c0392b">
+            </p>
+
+        </form>
+
+        <style>
+            [hidden]{display:none!important}
+            #passwordChangeForm h2{font-size:21px}
+        </style>
+
+
     </div>
 
     <footer>
@@ -167,7 +235,7 @@
 
 </div>
 
-<script type="module" src="./auth.js?v=9.6a"></script>
+<script type="module" src="./auth.js?v=17.13f19e4c"></script>
 
 </body>
 </html>
