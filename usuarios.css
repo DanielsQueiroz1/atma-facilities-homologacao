@@ -186,3 +186,36 @@ button:disabled {
 }
 
 /* ===== FIM V17.13G.5A ===== */
+
+/* ===== V17.13G.6D.2 ===== */
+
+#editUserDialog input[readonly] {
+    background: #f2f5f8;
+    color: #64748b;
+}
+
+#editUserMessage {
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.management-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e0e5eb;
+    font-size: 13px;
+}
+
+.management-actions small {
+    color: #718096;
+}
+
+#editActivation {
+    color: #a82b36;
+}
+
+/* ===== FIM V17.13G.6D.2 ===== */

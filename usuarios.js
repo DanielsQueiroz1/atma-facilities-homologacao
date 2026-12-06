@@ -281,10 +281,13 @@ function renderUsers() {
             button.type = 'button';
             button.className = 'primary user-action';
             button.textContent = 'Gerenciar';
-            button.disabled = true;
+            button.disabled = editBusy || closing;
 
-            button.title =
-                'Operações administrativas em preparação.';
+            button.title = 'Gerenciar dados cadastrais';
+
+            button.addEventListener('click', () => {
+                openEditUser(user.id);
+            });
 
             actions.appendChild(button);
         }
@@ -297,10 +300,11 @@ function renderUsers() {
 
 async function refreshUsers() {
 
-    if (loading || closing || !profile) return;
+    if (loading || closing || !profile || editBusy) return;
 
     loading = true;
     creationAuthorized = false;
+    editAuthorized = false;
 
     clearUsers('Carregando usuários...');
     updateCreateSubmit();
@@ -333,6 +337,8 @@ async function refreshUsers() {
         creationAuthorized =
             health.capabilities?.create === true;
 
+        editAuthorized = health.capabilities?.update === true;
+
         if (health.capabilities?.list !== true) {
             throw new Error('Listagem indisponível.');
         }
@@ -347,6 +353,7 @@ async function refreshUsers() {
         }
 
         users = records;
+        editUncertain = false;
         ready = true;
 
         indicators();
@@ -447,8 +454,9 @@ $('statusFilter').addEventListener(
 
 $('logout').addEventListener('click', async () => {
 
-    if (closing) return;
+    if (closing || editBusy || createBusy) return;
 
+    closeEditUser(true);
     closing = true;
 
     $('logout').disabled = true;
@@ -541,7 +549,7 @@ function resetCreateForm() {
 }
 
 async function openCreatePreview() {
-    if (createBusy) return;
+    if (createBusy || editBusy || editOpening || $("editUserDialog").open) return;
 
     if (
         closing ||
@@ -665,6 +673,8 @@ supabase.auth.onAuthStateChange((event, session) => {
         pageSessionBinding = null;
 
         closeCreatePreview(true);
+        closeEditUser(true);
+        editAuthorized = false;
         clearUsers('Sessão encerrada ou alterada.');
         controls(false);
 
@@ -682,6 +692,8 @@ window.addEventListener('pagehide', () => {
     }
 
     closeCreatePreview(true);
+    closeEditUser(true);
+    editAuthorized = false;
 });
 
 window.addEventListener('pageshow', event => {
@@ -1059,3 +1071,303 @@ $('createUserDialog').addEventListener(
 
 // ===== FIM V17.13G.5C.1 =====
 // V17.13G.5D.2C - Protecoes de interface.
+
+
+// ===== V17.13G.6D.2 =====
+
+const EDIT_USER_ENABLED = false;
+
+let editAuthorized = false;
+let editBusy = false;
+let editOpening = false;
+let editUncertain = false;
+let editTarget = null;
+let editBinding = null;
+
+function editMessage(text) {
+    $('editUserMessage').textContent = text;
+}
+
+function editAllowed() {
+    return EDIT_USER_ENABLED &&
+        editAuthorized &&
+        location.origin === ORIGIN &&
+        profile?.role === 'manager' &&
+        ready &&
+        !closing &&
+        !loading &&
+        !editBusy &&
+        !createBusy &&
+        !editUncertain &&
+        Boolean(editTarget && editBinding) &&
+        $('editUserDialog').open;
+}
+
+function updateEditSubmit() {
+
+    const name = $('editName').value.trim();
+    const phone = $('editPhone').value.trim();
+
+    const changed = editTarget && (
+        name !== editTarget.full_name ||
+        phone !== (editTarget.phone ?? '')
+    );
+
+    $('saveEditUser').disabled =
+        !editAllowed() ||
+        !changed ||
+        name.length < 3 ||
+        name.length > 150 ||
+        phone.length > 30 ||
+        !$('editUserForm').checkValidity();
+}
+
+function lockEditForm(locked) {
+
+    for (const field of $('editUserForm').elements) {
+        field.disabled = locked;
+    }
+
+    $('closeEditUser').disabled = locked;
+    $('logout').disabled = locked || closing;
+
+    if (!locked) updateEditSubmit();
+}
+
+async function openEditUser(userId) {
+
+    if (
+        closing || loading || !ready ||
+        editBusy || editOpening ||
+        createBusy || createOpening ||
+        $('createUserDialog').open ||
+        $('editUserDialog').open
+    ) return;
+
+    editOpening = true;
+
+    try {
+
+        const binding = await getCreationSessionBinding();
+
+        if (
+            closing || loading || !ready ||
+            createBusy || createOpening ||
+            $('createUserDialog').open ||
+            !sameSession(binding, pageSessionBinding)
+        ) return;
+
+        const user = users.find(item => item.id === userId);
+
+        if (
+            !user ||
+            typeof user.updated_at !== 'string' ||
+            !Number.isFinite(Date.parse(user.updated_at))
+        ) {
+            message('Atualize a listagem antes de editar.', true);
+            return;
+        }
+
+        editTarget = Object.freeze({
+            id: user.id,
+            full_name: user.full_name ?? '',
+            phone: user.phone ?? null,
+            updated_at: user.updated_at
+        });
+
+        editBinding = {
+            actorId: binding.actorId,
+            organizationId: binding.organizationId,
+            sessionId: binding.sessionId
+        };
+
+        $('editName').value = editTarget.full_name;
+        $('editPhone').value = editTarget.phone ?? '';
+        $('editEmail').value = user.email ?? '';
+        $('editRole').value = roles[user.role];
+        $('editStatus').value = user.active ? 'Ativo' : 'Inativo';
+
+        $('editActivation').textContent =
+            user.active ? 'Desativar usuário' : 'Ativar usuário';
+
+        $('editUserDialog').showModal();
+
+        editMessage(
+            editUncertain
+                ? 'Atualize a listagem antes de uma nova edição.'
+                : 'Edição em homologação. Envio temporariamente bloqueado.'
+        );
+
+        updateEditSubmit();
+
+    } catch {
+        if (!closing) {
+            message('Não foi possível abrir o cadastro.', true);
+        }
+    } finally {
+        editOpening = false;
+    }
+}
+
+function clearEditForm() {
+    editTarget = null;
+    editBinding = null;
+    $('editUserForm').reset();
+    $('saveEditUser').disabled = true;
+    editMessage('');
+}
+
+function closeEditUser(force = false) {
+
+    if (editBusy && force !== true) return;
+
+    clearEditForm();
+
+    if ($('editUserDialog').open) {
+        $('editUserDialog').close();
+    }
+}
+
+async function submitEditUser(event) {
+
+    event.preventDefault();
+
+    if (!editAllowed()) return;
+
+    if (!$('editUserForm').reportValidity()) return;
+
+    const target = editTarget;
+    const expected = editBinding;
+    const name = $('editName').value.trim();
+    const phone = $('editPhone').value.trim() || null;
+
+    if (
+        name.length < 3 ||
+        name.length > 150 ||
+        (phone && phone.length > 30) ||
+        (name === target.full_name && phone === target.phone)
+    ) return;
+
+    editBusy = true;
+    lockEditForm(true);
+
+    let sent = false;
+    let confirmed = false;
+
+    try {
+
+        const health = await request({
+            action: 'health'
+        }, expected);
+
+        editAuthorized =
+            health.capabilities?.update === true;
+
+        const binding = await getCreationSessionBinding();
+
+        if (
+            !editAuthorized ||
+            closing ||
+            !ready ||
+            !$('editUserDialog').open ||
+            editTarget !== target ||
+            !sameSession(binding, expected) ||
+            !sameSession(binding, pageSessionBinding) ||
+            $('editName').value.trim() !== name ||
+            ($('editPhone').value.trim() || null) !== phone
+        ) {
+            throw new Error('authorization');
+        }
+
+        editMessage('Salvando alterações...');
+
+        sent = true;
+
+        const { data, error } =
+            await supabase.functions.invoke(API, {
+                headers: {
+                    Authorization: `Bearer ${binding.accessToken}`
+                },
+                body: {
+                    action: 'update',
+                    user_id: target.id,
+                    full_name: name,
+                    phone,
+                    expected_updated_at: target.updated_at,
+                    expected_actor_id: binding.actorId,
+                    expected_organization_id: binding.organizationId,
+                    expected_session_id: binding.sessionId
+                }
+            });
+
+        const current = await getCreationSessionBinding();
+
+        if (
+            closing ||
+            !sameSession(current, expected) ||
+            !sameSession(current, pageSessionBinding) ||
+            error ||
+            data?.success !== true ||
+            data.user_id !== target.id ||
+            data.organization_id !== expected.organizationId ||
+            data.full_name !== name ||
+            data.phone !== phone ||
+            typeof data.changed !== 'boolean' ||
+            typeof data.updated_at !== 'string' ||
+            !Number.isFinite(Date.parse(data.updated_at))
+        ) {
+            throw new Error('unconfirmed');
+        }
+
+        confirmed = true;
+
+    } catch {
+
+        editAuthorized = false;
+
+        if (sent) editUncertain = true;
+
+        if (!closing) {
+            editMessage(
+                sent
+                    ? 'Alteração não confirmada. Feche o formulário e atualize a listagem antes de repetir.'
+                    : 'Edição não autorizada. Nenhuma alteração enviada.'
+            );
+        }
+
+    } finally {
+
+        editBusy = false;
+
+        if (!closing) lockEditForm(false);
+    }
+
+    if (confirmed && !closing) {
+
+        closeEditUser();
+
+        await refreshUsers();
+
+        if (!closing) {
+            message(
+                ready
+                    ? 'Alterações confirmadas.'
+                    : 'Alterações confirmadas. Atualize a listagem.'
+            );
+        }
+    }
+}
+
+$('editUserForm').addEventListener('submit', submitEditUser);
+$('editUserForm').addEventListener('input', updateEditSubmit);
+
+$('closeEditUser').addEventListener('click', () => closeEditUser());
+$('cancelEditUser').addEventListener('click', () => closeEditUser());
+
+$('editUserDialog').addEventListener('cancel', event => {
+    if (editBusy) event.preventDefault();
+});
+
+$('editUserDialog').addEventListener('close', clearEditForm);
+
+// ===== FIM V17.13G.6D.2 =====

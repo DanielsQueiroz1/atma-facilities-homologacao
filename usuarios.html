@@ -433,7 +433,7 @@ footer {
 </style>
 <link rel="stylesheet" href="./atma-brand.css?v=17.11l">
 <script defer src="./atma-brand.js?v=17.11l"></script>
-<link rel="stylesheet" href="./usuarios.css?v=17.13g5d4a2">
+<link rel="stylesheet" href="./usuarios.css?v=17.13g6d2">
 </head>
 
 <body>
@@ -610,7 +610,7 @@ footer {
 
 </div>
 
-<script type="module" src="./usuarios.js?v=17.13g5d4c3b6"></script>
+<script type="module" src="./usuarios.js?v=17.13g6d2"></script>
 
 <dialog id="createUserDialog" class="user-dialog">
 
@@ -719,5 +719,83 @@ footer {
     </form>
 
 </dialog>
+<dialog id="editUserDialog" class="user-dialog"
+    aria-labelledby="editUserTitle">
+
+    <div class="dialog-heading">
+        <h2 id="editUserTitle">Gerenciar usuário</h2>
+        <button type="button" id="closeEditUser"
+            class="secondary-button"
+            aria-label="Fechar">X</button>
+    </div>
+
+    <p class="subtitle">
+        Consulte e atualize os dados cadastrais.
+    </p>
+
+    <form id="editUserForm" autocomplete="off">
+
+        <div class="create-user-grid">
+
+            <div class="user-full">
+                <label for="editName">Nome completo *</label>
+                <input id="editName" minlength="3"
+                    maxlength="150" required>
+            </div>
+
+            <div class="user-full">
+                <label for="editPhone">Telefone</label>
+                <input id="editPhone" type="tel"
+                    maxlength="30">
+            </div>
+
+            <div class="user-full">
+                <label for="editEmail">E-mail de acesso</label>
+                <input id="editEmail" readonly>
+            </div>
+
+            <div>
+                <label for="editRole">Perfil</label>
+                <input id="editRole" readonly>
+            </div>
+
+            <div>
+                <label for="editStatus">Situação</label>
+                <input id="editStatus" readonly>
+            </div>
+
+        </div>
+
+        <p id="editUserMessage" role="status"></p>
+
+        <div class="dialog-actions">
+            <button type="button" id="cancelEditUser"
+                class="secondary-button">Cancelar</button>
+
+            <button type="submit" id="saveEditUser"
+                class="primary" disabled>
+                Salvar alterações
+            </button>
+        </div>
+
+    </form>
+
+    <div class="management-actions">
+        <strong>Outras operações administrativas</strong>
+
+        <button type="button" class="secondary-button" disabled>
+            Redefinir senha
+        </button>
+
+        <button type="button" id="editActivation"
+            class="secondary-button" disabled>
+            Desativar usuário
+        </button>
+
+        <small>Disponíveis nas próximas etapas.</small>
+    </div>
+
+</dialog>
+
 </body>
 </html>
