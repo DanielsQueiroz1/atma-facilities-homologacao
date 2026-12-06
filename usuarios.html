@@ -433,7 +433,7 @@ footer {
 </style>
 <link rel="stylesheet" href="./atma-brand.css?v=17.11l">
 <script defer src="./atma-brand.js?v=17.11l"></script>
-<link rel="stylesheet" href="./usuarios.css?v=17.13g4c">
+<link rel="stylesheet" href="./usuarios.css?v=17.13g5c1">
 </head>
 
 <body>
@@ -509,7 +509,7 @@ footer {
         </p>
     </div>
     <button class="primary" id="newUser" disabled>
-        + Novo usuário
+        + Novo usuário (prévia)
     </button>
 </div>
 
@@ -610,7 +610,114 @@ footer {
 
 </div>
 
-<script type="module" src="./usuarios.js?v=17.13g4c"></script>
+<script type="module" src="./usuarios.js?v=17.13g5d3b2"></script>
 
+<dialog id="createUserDialog" class="user-dialog">
+
+    <div class="dialog-heading">
+        <h2>Novo usuário</h2>
+        <button type="button" id="closeCreateUser"
+            class="secondary-button"
+            aria-label="Fechar formulário">X</button>
+    </div>
+
+    <p class="subtitle">
+        Cadastre um gestor ou técnico da sua organização.
+    </p>
+
+    <form id="createUserForm" autocomplete="off">
+
+        <div class="create-user-grid">
+
+            <div class="user-full">
+                <label for="createName">Nome completo *</label>
+                <input id="createName"
+                    minlength="3" maxlength="150"
+                    required>
+            </div>
+
+            <div>
+                <label for="createEmail">E-mail de acesso *</label>
+                <input id="createEmail" type="email"
+                    maxlength="254" required>
+            </div>
+
+            <div>
+                <label for="createPhone">Telefone</label>
+                <input id="createPhone" type="tel"
+                    maxlength="30">
+            </div>
+
+            <div class="user-full">
+                <label for="createRole">Perfil de acesso *</label>
+                <select id="createRole" required>
+                    <option value="technician">Técnico</option>
+                    <option value="manager">Gestor</option>
+                </select>
+                <p id="createRoleDescription" class="subtitle"></p>
+            </div>
+
+            <div>
+                <label for="createPassword">Senha temporária *</label>
+                <input id="createPassword" type="password"
+                    minlength="6" maxlength="72"
+                    autocomplete="new-password" required>
+            </div>
+
+            <div>
+                <label for="createConfirmPassword">Confirmar senha *</label>
+                <input id="createConfirmPassword" type="password"
+                    minlength="6" maxlength="72"
+                    autocomplete="new-password" required>
+            </div>
+
+            <div class="user-full">
+                <label class="user-checkbox">
+                    <input id="showCreatePassword" type="checkbox">
+                    Mostrar senhas
+                </label>
+            </div>
+
+        </div>
+
+        <div class="password-rules">
+            <strong>Requisitos da senha</strong>
+            <ul>
+                <li id="ruleLength">Mínimo de 6 caracteres</li>
+                <li id="ruleUpper">Uma letra maiúscula</li>
+                <li id="ruleLower">Uma letra minúscula</li>
+                <li id="ruleNumber">Um número</li>
+                <li id="ruleBytes">Máximo de 72 bytes</li>
+                <li id="ruleMatch">Confirmação idêntica</li>
+            </ul>
+        </div>
+
+        <div class="user-information">
+            O usuário deverá alterar a senha temporária
+            no primeiro acesso.
+            <br>
+            A conta será inicialmente ativa.
+        </div>
+
+        <p id="createUserMessage" role="status">
+            Cadastro temporariamente indisponível.
+            Formulário em homologação.
+        </p>
+
+        <div class="dialog-actions">
+            <button type="button" id="cancelCreateUser"
+                class="secondary-button">
+                Cancelar
+            </button>
+
+            <button type="submit" id="saveCreateUser"
+                class="primary" disabled>
+                Cadastrar usuário
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
 </body>
 </html>

@@ -41,8 +41,8 @@ function controls(enabled) {
     $('roleFilter').disabled = !enabled || !ready;
     $('statusFilter').disabled = !enabled || !ready;
 
-    // Cadastro permanece bloqueado.
-    $('newUser').disabled = true;
+    // Somente abertura da previa. Envio bloqueado.
+    $('newUser').disabled = closing || !profile;
 }
 
 function emptyTable(text) {
@@ -111,7 +111,7 @@ async function listAllUsers() {
             !Number.isSafeInteger(data.total) ||
             data.total < 0 ||
             data.total > 10000 ||
-            Number(data.page) !== page
+            Number(data.page) !== page || data.page_size !== 50 || data.users.length > 50
         ) {
             throw new Error('Resposta inválida.');
         }
@@ -454,3 +454,512 @@ iniciar().catch(() => {
     $('loading').textContent =
         'Não foi possível validar o acesso.';
 });
+
+// ===== V17.13G.5A =====
+
+// Liberacao real depende de etapa posterior.
+// Nao modificar este bloqueio durante a homologacao.
+const CREATE_USER_ENABLED = false;
+
+function validateCreatePassword() {
+
+    const password = $('createPassword').value;
+    const confirmation = $('createConfirmPassword').value;
+
+    const rules = {
+        ruleLength: password.length >= 6,
+        ruleUpper: /[A-Z]/.test(password),
+        ruleLower: /[a-z]/.test(password),
+        ruleNumber: /[0-9]/.test(password),
+        ruleBytes: password.length > 0 &&
+            new TextEncoder().encode(password).length <= 72,
+        ruleMatch: password.length > 0 &&
+            password === confirmation
+    };
+
+    for (const [id, valid] of Object.entries(rules)) {
+        $(id).classList.toggle('valid', valid);
+    }
+
+    return Object.values(rules).every(Boolean);
+}
+
+function updateCreateRole() {
+
+    $('createRoleDescription').textContent =
+        $('createRole').value === 'manager'
+            ? 'Acesso administrativo à organização.'
+            : 'Acesso às ordens de serviço atribuídas.';
+}
+
+function resetCreateForm() {
+
+    $('createUserForm').reset();
+
+    $('createPassword').type = 'password';
+    $('createConfirmPassword').type = 'password';
+
+    $('saveCreateUser').disabled = true;
+
+    updateCreateRole();
+    validateCreatePassword();
+}
+
+async function openCreatePreview() {
+    if (createBusy) return;
+
+    if (
+        closing ||
+        !profile ||
+        profile.role !== 'manager'
+    ) return;
+
+    if (createOpening) return;
+    createOpening = true;
+
+    try {
+        const binding = await getCreationSessionBinding();
+
+        if (closing || createBusy || !binding) {
+            return;
+        }
+
+        createSessionBinding = binding;
+
+        resetCreateForm();
+
+        $('createUserDialog').showModal();
+
+    } finally {
+        createOpening = false;
+    }
+
+    createMessage(
+        createUncertain
+            ? 'Cadastro anterior requer verificação administrativa.'
+            : 'Cadastro temporariamente indisponível. Formulário em homologação.'
+    );
+
+    updateCreateSubmit();
+}
+
+function closeCreatePreview(force = false) {
+    if (createBusy && force !== true) return;
+
+    createSessionBinding = null;
+
+    resetCreateForm();
+
+    $('createUserDialog').close();
+}
+
+$('newUser').addEventListener(
+    'click',
+    openCreatePreview
+);
+
+$('closeCreateUser').addEventListener(
+    'click',
+    closeCreatePreview
+);
+
+$('cancelCreateUser').addEventListener(
+    'click',
+    closeCreatePreview
+);
+
+$('createUserDialog').addEventListener(
+    'close',
+    resetCreateForm
+);
+
+$('createRole').addEventListener(
+    'change',
+    updateCreateRole
+);
+
+$('createPassword').addEventListener(
+    'input',
+    validateCreatePassword
+);
+
+$('createConfirmPassword').addEventListener(
+    'input',
+    validateCreatePassword
+);
+
+$('showCreatePassword').addEventListener(
+    'change',
+    () => {
+
+        const type = $('showCreatePassword').checked
+            ? 'text'
+            : 'password';
+
+        $('createPassword').type = type;
+        $('createConfirmPassword').type = type;
+    }
+);
+
+
+
+supabase.auth.onAuthStateChange(event => {
+
+    if (event === 'SIGNED_OUT') {
+        closing = true;
+        createUncertain = true;
+        closeCreatePreview(true);
+    }
+});
+
+window.addEventListener('pagehide', () => {
+    closing = true;
+
+    if (createBusy) {
+        createUncertain = true;
+    }
+
+    closeCreatePreview(true);
+});
+
+window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+        location.reload();
+    }
+});
+
+// ===== FIM V17.13G.5A =====
+
+// ===== V17.13G.5C.1 =====
+
+let createBusy = false;
+let createSessionBinding = null;
+let createOpening = false;
+
+function getCreationSessionId(token) {
+    try {
+        const part = token.split('.')[1]
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+
+        const payload = JSON.parse(
+            atob(part.padEnd(
+                Math.ceil(part.length / 4) * 4, '='
+            ))
+        );
+
+        return typeof payload.session_id === 'string'
+            ? payload.session_id
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+async function getCreationSessionBinding() {
+    const { data, error } =
+        await supabase.auth.getSession();
+
+    const session = data?.session;
+
+    if (error || !session || !profile) {
+        return null;
+    }
+
+    const sessionId = getCreationSessionId(
+        session.access_token
+    );
+
+    if (!sessionId ||
+        session.user.id !== profile.id) {
+        return null;
+    }
+
+    return {
+        actorId: session.user.id,
+        organizationId: profile.organization_id,
+        sessionId
+    };
+}
+let createUncertain = false;
+
+function createMessage(text) {
+    $('createUserMessage').textContent = text;
+}
+
+function updateCreateSubmit() {
+    const passwordValid = validateCreatePassword();
+
+    const allowed =
+        CREATE_USER_ENABLED &&
+        location.origin === ORIGIN &&
+        profile?.role === 'manager' &&
+        ready &&
+        !closing &&
+        !loading &&
+        !createBusy &&
+        !createUncertain;
+
+    $('saveCreateUser').disabled =
+        !allowed ||
+        !$('createUserForm').checkValidity() ||
+        !passwordValid;
+}
+
+function lockCreateForm(locked) {
+
+    for (const field of $('createUserForm').elements) {
+        field.disabled = locked;
+    }
+
+    $('closeCreateUser').disabled = locked;
+    $('logout').disabled = locked || closing;
+
+    if (!locked && !closing) {
+        updateCreateSubmit();
+    }
+}
+
+async function submitCreateUser(event) {
+
+    event.preventDefault();
+
+    if (
+        !CREATE_USER_ENABLED ||
+        location.origin !== ORIGIN ||
+        profile?.role !== 'manager' ||
+        !ready ||
+        closing ||
+        loading ||
+        createBusy ||
+        createUncertain
+    ) {
+        createMessage(
+            'Cadastro indisponível nesta etapa.'
+        );
+        return;
+    }
+
+    if (
+        !$('createUserForm').reportValidity() ||
+        !validateCreatePassword()
+    ) {
+        createMessage('Confira os dados informados.');
+        return;
+    }
+
+    const name = $('createName').value.trim();
+
+    const email = $('createEmail').value
+        .trim().toLowerCase();
+
+    const phone = $('createPhone').value.trim();
+    const role = $('createRole').value;
+
+    if (
+        name.length < 3 ||
+        name.length > 150 ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        phone.length > 30 ||
+        !['manager', 'technician'].includes(role)
+    ) {
+        createMessage('Dados cadastrais inválidos.');
+        return;
+    }
+
+    if (
+        users.some(user =>
+            String(user.email ?? '')
+                .trim().toLowerCase() === email
+        )
+    ) {
+        createMessage(
+            'Este e-mail já consta na lista de usuários.'
+        );
+        return;
+    }
+
+    createBusy = true;
+
+    lockCreateForm(true);
+
+    createMessage('Validando autorização...');
+
+    let requestStarted = false;
+    let confirmed = false;
+
+    try {
+
+        const access = await requireManager();
+
+        if (
+            closing ||
+            !access ||
+            access.profile.id !== profile.id ||
+            access.profile.organization_id !==
+                profile.organization_id
+        ) {
+            throw new Error('access');
+        }
+
+        const health = await request({
+            action: 'health'
+        });
+
+        if (
+            closing ||
+            health.capabilities?.create !== true
+        ) {
+            throw new Error('unavailable');
+        }
+
+        if (
+            closing ||
+            !$('createUserDialog').open ||
+            $('createName').value.trim() !== name ||
+            $('createEmail').value.trim().toLowerCase() !== email ||
+            $('createPhone').value.trim() !== phone ||
+            $('createRole').value !== role ||
+            !validateCreatePassword()
+        ) {
+            throw new Error('form_changed');
+        }
+
+        createMessage('Processando cadastro...');
+
+        const binding = await getCreationSessionBinding();
+
+        if (
+            closing ||
+            !$('createUserDialog').open ||
+            !binding ||
+            !createSessionBinding ||
+            binding.actorId !== createSessionBinding.actorId ||
+            binding.organizationId !== createSessionBinding.organizationId ||
+            binding.sessionId !== createSessionBinding.sessionId ||
+            !validateCreatePassword()
+        ) {
+            throw new Error('session_changed');
+        }
+
+        const requestId = crypto.randomUUID();
+
+        requestStarted = true;
+
+        const { data, error } =
+            await supabase.functions.invoke(
+                API,
+                {
+                    body: {
+                        action: 'create',
+                        request_id: requestId,
+                        expected_actor_id: binding.actorId,
+                        expected_organization_id: binding.organizationId,
+                        expected_session_id: binding.sessionId,
+                        full_name: name,
+                        email,
+                        phone: phone || null,
+                        role,
+                        temporary_password:
+                            $('createPassword').value,
+                        confirm_password:
+                            $('createConfirmPassword').value
+                    }
+                }
+            );
+
+        if (
+            error ||
+            data?.success !== true ||
+            data.request_id !== requestId ||
+            typeof data.user_id !== 'string' ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(data.user_id) ||
+            data.role !== role ||
+            data.must_change_password !== true ||
+            data.operational_access !== false
+        ) {
+            throw new Error('unconfirmed');
+        }
+
+        confirmed = true;
+
+    } catch {
+
+        if (requestStarted) {
+
+            createUncertain = true;
+
+            createMessage(
+                'Cadastro não confirmado. ' +
+                'Não repita a operação. ' +
+                'Solicite uma verificação administrativa.'
+            );
+
+        } else {
+
+            createMessage(
+                'Cadastro não autorizado ou indisponível. ' +
+                'Nenhuma solicitação de criação foi enviada.'
+            );
+        }
+
+    } finally {
+
+        $('createPassword').value = '';
+        $('createConfirmPassword').value = '';
+
+        $('showCreatePassword').checked = false;
+        $('createPassword').type = 'password';
+        $('createConfirmPassword').type = 'password';
+
+        createBusy = false;
+
+        if (!closing) {
+            lockCreateForm(false);
+            validateCreatePassword();
+            updateCreateSubmit();
+        }
+    }
+
+    if (confirmed && !closing) {
+
+        closeCreatePreview();
+
+        await refreshUsers();
+
+        message(
+            ready
+                ? 'Cadastro confirmado. Troca de senha obrigatória no primeiro acesso.'
+                : 'Cadastro confirmado, mas a listagem não pôde ser atualizada.'
+        );
+    }
+}
+
+$('createUserForm').addEventListener(
+    'submit',
+    submitCreateUser
+);
+
+$('createUserForm').addEventListener(
+    'input',
+    updateCreateSubmit
+);
+
+$('createUserForm').addEventListener(
+    'change',
+    updateCreateSubmit
+);
+
+$('createUserDialog').addEventListener(
+    'cancel',
+    event => {
+        if (createBusy) {
+            event.preventDefault();
+        }
+    }
+);
+
+// ===== FIM V17.13G.5C.1 =====
+// V17.13G.5D.2C - Protecoes de interface.
