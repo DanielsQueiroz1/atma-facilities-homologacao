@@ -14,6 +14,7 @@ let users = [];
 let loading = false;
 let ready = false;
 let closing = false;
+let pageSessionBinding = null;
 
 const roles = {
     manager: 'Gestor',
@@ -75,13 +76,30 @@ function clearUsers(text) {
     emptyTable(text);
 }
 
-async function request(body) {
+async function request(body, expected = pageSessionBinding) {
+
+    const binding = await getCreationSessionBinding();
+
+    if (closing || !sameSession(binding, expected)) {
+        throw new Error('Sessão alterada.');
+    }
 
     const { data, error } =
         await supabase.functions.invoke(
             API,
-            { body }
+            {
+                body,
+                headers: {
+                    Authorization: `Bearer ${binding.accessToken}`
+                }
+            }
         );
+
+    const current = await getCreationSessionBinding();
+
+    if (closing || !sameSession(current, expected)) {
+        throw new Error('Sessão alterada.');
+    }
 
     if (error || data?.success !== true) {
         throw new Error('Consulta indisponível.');
@@ -282,8 +300,10 @@ async function refreshUsers() {
     if (loading || closing || !profile) return;
 
     loading = true;
+    creationAuthorized = false;
 
     clearUsers('Carregando usuários...');
+    updateCreateSubmit();
     controls(false);
 
     message('Consultando usuários da organização...');
@@ -304,17 +324,27 @@ async function refreshUsers() {
             return;
         }
 
+        creationAuthorized = false;
+
         const health = await request({
             action: 'health'
         });
+
+        creationAuthorized =
+            health.capabilities?.create === true;
 
         if (health.capabilities?.list !== true) {
             throw new Error('Listagem indisponível.');
         }
 
         const records = await listAllUsers();
+        const current = await getCreationSessionBinding();
 
         if (closing) return;
+
+        if (!sameSession(current, pageSessionBinding)) {
+            throw new Error('Sessão alterada.');
+        }
 
         users = records;
         ready = true;
@@ -323,6 +353,8 @@ async function refreshUsers() {
         renderUsers();
 
     } catch {
+
+        creationAuthorized = false;
 
         if (!closing) {
 
@@ -342,6 +374,7 @@ async function refreshUsers() {
 
         if (!closing) {
             controls(true);
+            updateCreateSubmit();
         }
     }
 }
@@ -355,6 +388,19 @@ async function iniciar() {
     if (!access) return;
 
     profile = access.profile;
+
+    const initialBinding = await getCreationSessionBinding();
+
+    if (closing || !initialBinding) {
+        location.replace('./login.html');
+        return;
+    }
+
+    pageSessionBinding = {
+        actorId: initialBinding.actorId,
+        organizationId: initialBinding.organizationId,
+        sessionId: initialBinding.sessionId
+    };
 
     $('userName').textContent = profile.full_name;
     $('userRole').textContent = 'Gestor';
@@ -432,19 +478,7 @@ $('logout').addEventListener('click', async () => {
     }
 });
 
-supabase.auth.onAuthStateChange((event) => {
 
-    if (event === 'SIGNED_OUT') {
-
-        closing = true;
-        clearUsers('Sessão encerrada.');
-        controls(false);
-
-        $('app').hidden = true;
-
-        location.replace('./login.html');
-    }
-});
 
 iniciar().catch(() => {
 
@@ -459,7 +493,8 @@ iniciar().catch(() => {
 
 // Liberacao real depende de etapa posterior.
 // Nao modificar este bloqueio durante a homologacao.
-const CREATE_USER_ENABLED = false;
+const CREATE_USER_ENABLED = true;
+let creationAuthorized = false;
 
 function validateCreatePassword() {
 
@@ -520,11 +555,19 @@ async function openCreatePreview() {
     try {
         const binding = await getCreationSessionBinding();
 
-        if (closing || createBusy || !binding) {
+        if (
+            closing ||
+            createBusy ||
+            !sameSession(binding, pageSessionBinding)
+        ) {
             return;
         }
 
-        createSessionBinding = binding;
+        createSessionBinding = {
+            actorId: binding.actorId,
+            organizationId: binding.organizationId,
+            sessionId: binding.sessionId
+        };
 
         resetCreateForm();
 
@@ -537,7 +580,9 @@ async function openCreatePreview() {
     createMessage(
         createUncertain
             ? 'Cadastro anterior requer verificação administrativa.'
-            : 'Cadastro temporariamente indisponível. Formulário em homologação.'
+            : creationAuthorized
+                ? 'Preencha os dados do novo usuário.'
+                : 'Cadastro temporariamente indisponível. Atualize a listagem para consultar a autorização.'
     );
 
     updateCreateSubmit();
@@ -603,12 +648,29 @@ $('showCreatePassword').addEventListener(
 
 
 
-supabase.auth.onAuthStateChange(event => {
+supabase.auth.onAuthStateChange((event, session) => {
 
-    if (event === 'SIGNED_OUT') {
+    const changed = pageSessionBinding && (
+        !session ||
+        session.user.id !== pageSessionBinding.actorId ||
+        getCreationSessionId(session.access_token) !==
+            pageSessionBinding.sessionId
+    );
+
+    if (event === 'SIGNED_OUT' || changed) {
+
         closing = true;
+        creationAuthorized = false;
         createUncertain = true;
+        pageSessionBinding = null;
+
         closeCreatePreview(true);
+        clearUsers('Sessão encerrada ou alterada.');
+        controls(false);
+
+        $('app').hidden = true;
+
+        location.replace('./login.html');
     }
 });
 
@@ -678,8 +740,18 @@ async function getCreationSessionBinding() {
     return {
         actorId: session.user.id,
         organizationId: profile.organization_id,
-        sessionId
+        sessionId,
+        accessToken: session.access_token
     };
+}
+
+function sameSession(a, b) {
+    return Boolean(
+        a && b &&
+        a.actorId === b.actorId &&
+        a.organizationId === b.organizationId &&
+        a.sessionId === b.sessionId
+    );
 }
 let createUncertain = false;
 
@@ -692,6 +764,7 @@ function updateCreateSubmit() {
 
     const allowed =
         CREATE_USER_ENABLED &&
+        creationAuthorized &&
         location.origin === ORIGIN &&
         profile?.role === 'manager' &&
         ready &&
@@ -726,6 +799,7 @@ async function submitCreateUser(event) {
 
     if (
         !CREATE_USER_ENABLED ||
+        !creationAuthorized ||
         location.origin !== ORIGIN ||
         profile?.role !== 'manager' ||
         !ready ||
@@ -787,6 +861,7 @@ async function submitCreateUser(event) {
     createMessage('Validando autorização...');
 
     let requestStarted = false;
+    let requestId = null;
     let confirmed = false;
 
     try {
@@ -803,9 +878,14 @@ async function submitCreateUser(event) {
             throw new Error('access');
         }
 
+        creationAuthorized = false;
+
         const health = await request({
             action: 'health'
         });
+
+        creationAuthorized =
+            health.capabilities?.create === true;
 
         if (
             closing ||
@@ -843,7 +923,7 @@ async function submitCreateUser(event) {
             throw new Error('session_changed');
         }
 
-        const requestId = crypto.randomUUID();
+        requestId = crypto.randomUUID();
 
         requestStarted = true;
 
@@ -851,6 +931,9 @@ async function submitCreateUser(event) {
             await supabase.functions.invoke(
                 API,
                 {
+                    headers: {
+                        Authorization: `Bearer ${binding.accessToken}`
+                    },
                     body: {
                         action: 'create',
                         request_id: requestId,
@@ -883,9 +966,22 @@ async function submitCreateUser(event) {
             throw new Error('unconfirmed');
         }
 
+        const current = await getCreationSessionBinding();
+
+        if (
+            closing ||
+            !sameSession(current, binding) ||
+            !sameSession(current, pageSessionBinding) ||
+            !sameSession(current, createSessionBinding)
+        ) {
+            throw new Error('session_changed_after_request');
+        }
+
         confirmed = true;
 
     } catch {
+
+        creationAuthorized = false;
 
         if (requestStarted) {
 
@@ -894,7 +990,7 @@ async function submitCreateUser(event) {
             createMessage(
                 'Cadastro não confirmado. ' +
                 'Não repita a operação. ' +
-                'Solicite uma verificação administrativa.'
+                'Solicite uma verificação administrativa. Protocolo: ' + requestId
             );
 
         } else {
