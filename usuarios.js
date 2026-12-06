@@ -300,7 +300,12 @@ function renderUsers() {
 
 async function refreshUsers() {
 
-    if (loading || closing || !profile || editBusy) return;
+    if (
+        loading || closing || !profile ||
+        editBusy || createBusy
+    ) return;
+
+    closeEditUser();
 
     loading = true;
     creationAuthorized = false;
@@ -362,6 +367,7 @@ async function refreshUsers() {
     } catch {
 
         creationAuthorized = false;
+        editAuthorized = false;
 
         if (!closing) {
 
@@ -382,6 +388,7 @@ async function refreshUsers() {
         if (!closing) {
             controls(true);
             updateCreateSubmit();
+            updateEditSubmit();
         }
     }
 }
@@ -1075,7 +1082,7 @@ $('createUserDialog').addEventListener(
 
 // ===== V17.13G.6D.2 =====
 
-const EDIT_USER_ENABLED = false;
+const EDIT_USER_ENABLED = true;
 
 let editAuthorized = false;
 let editBusy = false;
@@ -1195,8 +1202,13 @@ async function openEditUser(userId) {
         editMessage(
             editUncertain
                 ? 'Atualize a listagem antes de uma nova edição.'
-                : 'Edição em homologação. Envio temporariamente bloqueado.'
+                : editAuthorized
+                    ? 'Altere o nome ou telefone e salve.'
+                    : 'Edição indisponível para esta organização.'
         );
+
+        $('editName').readOnly = !editAuthorized;
+        $('editPhone').readOnly = !editAuthorized;
 
         updateEditSubmit();
 
@@ -1330,7 +1342,7 @@ async function submitEditUser(event) {
         if (!closing) {
             editMessage(
                 sent
-                    ? 'Alteração não confirmada. Feche o formulário e atualize a listagem antes de repetir.'
+                    ? 'Alteração não confirmada ou cadastro desatualizado. Não repita sem consultar os dados atuais.'
                     : 'Edição não autorizada. Nenhuma alteração enviada.'
             );
         }
