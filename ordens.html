@@ -229,6 +229,245 @@ th {
 </style>
 <link rel="stylesheet" href="./atma-brand.css?v=17.11l">
 <script defer src="./atma-brand.js?v=17.11l"></script>
+<style>
+#batchEquipmentPanel[hidden],
+#equipment_id[hidden] {
+    display: none !important;
+}
+
+.batch-list {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid #ccd5df;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.batch-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.batch-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #285b80;
+}
+
+.batch-list .batch-check {
+    border-bottom: 1px solid #ccd5df;
+}
+
+.batch-list .batch-check:last-child {
+    border-bottom: none;
+}
+
+.batch-count {
+    padding: 8px 10px;
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.batch-empty {
+    padding: 15px;
+    font-size: 13px;
+}
+</style>
+<style id="atmaEquipmentDropdownStyle">
+
+#batchEquipmentPanel {
+    position: relative;
+    min-width: 0;
+}
+
+#batchEquipmentPanel[hidden],
+#atmaEquipmentDropdown[hidden] {
+    display: none !important;
+}
+
+#atmaEquipmentTrigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #cfd6df;
+    border-radius: 8px;
+    background: #fff;
+    color: #243447;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+#atmaEquipmentTrigger:hover {
+    border-color: #52779e;
+}
+
+#atmaEquipmentTrigger:focus-visible {
+    outline: 2px solid #52779e;
+    outline-offset: 2px;
+}
+
+#atmaEquipmentTrigger:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+#atmaEquipmentSummary {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#atmaEquipmentArrow {
+    width: 8px;
+    height: 8px;
+    border-right: 1.7px solid currentColor;
+    border-bottom: 1.7px solid currentColor;
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    margin: -4px 3px 0 0;
+}
+
+#atmaEquipmentTrigger[aria-expanded="true"]
+#atmaEquipmentArrow {
+    transform: rotate(225deg);
+    margin-top: 4px;
+}
+
+#atmaEquipmentDropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 150;
+    padding: 12px;
+    border: 1px solid #dce2e9;
+    border-radius: 10px;
+    background: #fff;
+    color: #243447;
+    box-shadow: 0 8px 28px rgba(20,40,65,.15);
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+#atmaEquipmentDropdown label {
+    cursor: pointer;
+}
+
+#atmaEquipmentDropdown input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    accent-color: #234d79;
+    flex-shrink: 0;
+}
+
+#atmaEquipmentFooter {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid #e3e8ef;
+}
+
+#atmaEquipmentConfirm {
+    width: auto;
+    min-height: 34px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 6px;
+    background: #234d79;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+
+    #atmaEquipmentDropdown {
+        max-height: 300px;
+    }
+
+    #atmaEquipmentTrigger {
+        font-size: 14px;
+    }
+}
+
+</style>
+<style id="atmaEquipmentCompactStyle">
+
+#atmaEquipmentDropdown {
+    padding: 8px 10px 0;
+    max-height: min(420px, 55vh);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+#atmaEquipmentDropdown label {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+#atmaEquipmentDropdown input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+#atmaEquipmentDropdown p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 7px 0;
+}
+
+#atmaEquipmentFooter {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: #fff;
+    padding: 10px 0;
+    margin-top: 8px;
+    border-top: 1px solid #dce2e9;
+    box-shadow: 0 -5px 10px rgba(20,40,65,.04);
+}
+
+#atmaEquipmentConfirm {
+    min-height: 34px;
+    padding: 8px 16px;
+    font-size: 12px;
+}
+
+#atmaEquipmentConfirm:hover {
+    background: #193b60;
+}
+
+@media (max-width: 600px) {
+
+    #atmaEquipmentDropdown {
+        max-height: 50vh;
+    }
+
+    #atmaEquipmentConfirm {
+        width: 100%;
+    }
+}
+
+</style>
 </head>
 
 <body>
@@ -317,6 +556,31 @@ th {
 <div>
 <label>Equipamento</label>
 <select id="equipment_id"></select>
+
+<div id="batchEquipmentPanel" hidden>
+
+    <label class="batch-check">
+        <input type="checkbox" id="batchSelectAll">
+        <strong>Selecionar todas as máquinas</strong>
+    </label>
+
+    <div id="batchEquipmentCount"
+         class="batch-count"
+         aria-live="polite"></div>
+
+    <div id="batchEquipmentList"
+         class="batch-list"></div>
+
+    <small>
+        Será criada uma OS por equipamento selecionado. Máximo: 100.
+    </small>
+
+    <label class="batch-check">
+        <input type="checkbox" id="batchNoEquipment">
+        Serviço sem equipamento específico
+    </label>
+
+</div>
 </div>
 
 <div class="full">
@@ -347,7 +611,7 @@ placeholder="Ex.: Equipamento não está refrigerando">
 </div>
 
 <div>
-<label>Técnico responsável</label>
+<label>Técnico responsável *</label>
 <select id="technician_id"></select>
 <small>Na edição, use Confirmar atribuição para salvar o técnico.</small>
 </div>
@@ -358,7 +622,7 @@ placeholder="Ex.: Equipamento não está refrigerando">
 </div>
 
 <div>
-<label>Status automático</label>
+<label>Status da OS</label>
 <select id="status">
     <option value="open">Aberta</option>
     <option value="scheduled">Programada</option>
@@ -406,6 +670,37 @@ placeholder="Ex.: Equipamento não está refrigerando">
 
 </div>
 </form>
+</div>
+
+<div id="batchRecoveryPanel" class="panel" hidden>
+
+    <h3>Envio pendente de confirmação</h3>
+
+    <p id="batchRecoveryText">
+        Existe uma solicitação anterior sem confirmação.
+        Consulte o servidor antes de realizar outro envio.
+    </p>
+
+    <button type="button"
+            class="primary"
+            id="batchRecoveryButton">
+        Consultar envio pendente
+    </button>
+
+    <button type="button"
+            class="primary"
+            id="batchCancelButton"
+            style="background:#a82b36;margin:6px 0;">
+        Cancelar solicitação pendente
+    </button>
+
+    <p>
+        <small>
+            O cancelamento não exclui nem cancela
+            ordens de serviço já criadas.
+        </small>
+    </p>
+
 </div>
 
 <p id="message" role="status"></p>
@@ -473,6 +768,648 @@ let equipment = [];
 let technicians = [];
 let orders = [];
 let editingId = null;
+let batchSubmitting = false;
+let pendingBatch = null;
+
+function updateBatchRecoveryPanel() {
+
+    $('batchRecoveryPanel').hidden =
+        !pendingBatch || profile?.role !== 'manager';
+}
+
+async function recoverBatchResult() {
+
+    if (batchSubmitting || profile?.role !== 'manager') return;
+
+    const button = $('batchRecoveryButton');
+
+    batchSubmitting = true;
+    button.disabled = true;
+
+    const saveWasDisabled = $('saveButton').disabled;
+    $('saveButton').disabled = true;
+
+    try {
+
+        restorePendingBatch();
+        updateBatchRecoveryPanel();
+
+        if (!pendingBatch) {
+            message('Nenhum envio pendente.', true);
+            return;
+        }
+
+        const requestId = pendingBatch.requestId;
+
+        const response = check(await supabase.rpc(
+            'get_work_order_batch_result',
+            {
+                p_request_id: requestId
+            }
+        ));
+
+        if (response?.request_id !== requestId) {
+            throw new Error(
+                'Resposta incompatível com a solicitação.'
+            );
+        }
+
+        if (response.status === 'completed') {
+
+            const result = response.result;
+
+            if (!result?.success ||
+                result.request_id !== requestId ||
+                !Number.isInteger(result.total_created) ||
+                result.total_created < 1 ||
+                !Array.isArray(result.orders) ||
+                result.orders.length !== result.total_created) {
+
+                throw new Error(
+                    'Resultado inválido. Controle preservado.'
+                );
+            }
+
+            restorePendingBatch();
+
+            if (pendingBatch?.requestId !== requestId) {
+                throw new Error(
+                    'O controle local foi alterado em outra aba.'
+                );
+            }
+
+            clearPendingBatch();
+            updateBatchRecoveryPanel();
+
+            if (!editingId) limpar();
+
+            const numbers = result.orders
+                .map(order => osNumber(order.os_number))
+                .join(', ');
+
+            message(
+                result.total_created +
+                ' OS recuperadas com sucesso: ' +
+                numbers,
+                true
+            );
+
+            try {
+
+                await carregarOrdens();
+
+            } catch (error) {
+
+                message(
+                    'Lote confirmado, mas a listagem não foi atualizada.'
+                );
+            }
+
+        } else if (response.status === 'cancelled') {
+
+            restorePendingBatch();
+
+            if (pendingBatch?.requestId !== requestId) {
+                throw new Error(
+                    'O controle local foi alterado.'
+                );
+            }
+
+            clearPendingBatch();
+
+            message(
+                'Solicitação cancelada. Novo envio liberado.',
+                true
+            );
+
+        } else if (response.status === 'pending') {
+
+            message(
+                'Solicitação ainda pendente. Consulte novamente.'
+            );
+
+        } else if (response.status === 'not_found') {
+
+            message(
+                'Solicitação ainda não localizada. ' +
+                'Para tentar novamente, utilize exatamente ' +
+                'os mesmos dados e equipamentos.'
+            );
+
+        } else {
+
+            throw new Error(
+                'Status de recuperação desconhecido.'
+            );
+        }
+
+    } catch (error) {
+
+        message(
+            error.message ||
+            'Não foi possível consultar o servidor.'
+        );
+
+    } finally {
+
+        batchSubmitting = false;
+        button.disabled = false;
+        $('saveButton').disabled = saveWasDisabled;
+
+        updateBatchRecoveryPanel();
+        updateBatchSelection();
+    }
+}
+
+$('batchRecoveryButton').addEventListener(
+    'click',
+    () => withBatchLock(recoverBatchResult)
+);
+
+async function withBatchLock(operation) {
+
+    if (profile?.role !== 'manager') return;
+
+    if (!navigator.locks?.request) {
+
+        message(
+            'Navegador incompatível com o controle de envios. ' +
+            'Utilize uma versão atualizada do Chrome ou Edge.'
+        );
+
+        return;
+    }
+
+    try {
+
+        await navigator.locks.request(
+            batchStorageKey() + '.lock',
+            { mode: 'exclusive', ifAvailable: true },
+            async lock => {
+
+                if (!lock) {
+
+                    message(
+                        'Existe uma operação em andamento ' +
+                        'em outra aba. Aguarde a conclusão.'
+                    );
+
+                    return;
+                }
+
+                restorePendingBatch();
+                await operation();
+            }
+        );
+
+    } catch (error) {
+
+        message(
+            error.message ||
+            'Não foi possível controlar o envio.'
+        );
+    }
+}
+
+window.addEventListener('storage', event => {
+
+    if (profile?.role !== 'manager') return;
+
+    if (event.key !== null &&
+        event.key !== batchStorageKey()) return;
+
+    if (batchSubmitting) return;
+
+    try {
+
+        restorePendingBatch();
+        updateBatchRecoveryPanel();
+
+        if (pendingBatch) {
+
+            message(
+                'Existe uma solicitação pendente ' +
+                'registrada em outra aba.'
+            );
+        }
+
+    } catch (error) {
+
+        message(error.message);
+    }
+});
+
+async function cancelPendingBatch() {
+
+    if (batchSubmitting || profile?.role !== 'manager') return;
+
+    restorePendingBatch();
+
+    if (!pendingBatch) {
+
+        message('Nenhuma solicitação pendente.', true);
+        return;
+    }
+
+    if (!confirm(
+        'Cancelar a solicitação pendente?\n\n' +
+        'As OS que já foram criadas serão preservadas.'
+    )) return;
+
+    const requestId = pendingBatch.requestId;
+
+    const button = $('batchCancelButton');
+    const recovery = $('batchRecoveryButton');
+
+    const saveWasDisabled = $('saveButton').disabled;
+
+    batchSubmitting = true;
+
+    button.disabled = true;
+    recovery.disabled = true;
+    $('saveButton').disabled = true;
+
+    updateBatchSelection();
+
+    try {
+
+        const response = check(await supabase.rpc(
+            'cancel_work_order_batch_request',
+            {
+                p_request_id: requestId
+            }
+        ));
+
+        if (response?.request_id !== requestId) {
+
+            throw new Error(
+                'Resposta incompatível. Controle preservado.'
+            );
+        }
+
+        if (response.status === 'cancelled' &&
+            response.success === true) {
+
+            restorePendingBatch();
+
+            if (pendingBatch?.requestId !== requestId) {
+
+                throw new Error(
+                    'O controle local foi alterado.'
+                );
+            }
+
+            clearPendingBatch();
+
+            message(
+                'Solicitação cancelada com segurança. ' +
+                'Novo envio liberado.',
+                true
+            );
+
+        } else if (response.status === 'completed') {
+
+            const result = response.result;
+
+            if (!result?.success ||
+                result.request_id !== requestId ||
+                !Number.isInteger(result.total_created) ||
+                result.total_created < 1 ||
+                !Array.isArray(result.orders) ||
+                result.orders.length !== result.total_created) {
+
+                throw new Error(
+                    'Resultado inválido. Controle preservado.'
+                );
+            }
+
+            restorePendingBatch();
+
+            if (pendingBatch?.requestId !== requestId) {
+
+                throw new Error(
+                    'O controle local foi alterado.'
+                );
+            }
+
+            clearPendingBatch();
+
+            if (!editingId) limpar();
+
+            const numbers = result.orders
+                .map(order => osNumber(order.os_number))
+                .join(', ');
+
+            message(
+                'O lote já havia sido processado. ' +
+                result.total_created +
+                ' OS preservadas: ' + numbers,
+                true
+            );
+
+            try {
+
+                await carregarOrdens();
+
+            } catch (error) {
+
+                message(
+                    'OS preservadas, mas a listagem ' +
+                    'não foi atualizada.'
+                );
+            }
+
+        } else {
+
+            throw new Error(
+                'Cancelamento não confirmado. ' +
+                'Consulte novamente.'
+            );
+        }
+
+    } catch (error) {
+
+        message(
+            error.message ||
+            'Falha na comunicação. Controle preservado.'
+        );
+
+    } finally {
+
+        batchSubmitting = false;
+
+        button.disabled = false;
+        recovery.disabled = false;
+        $('saveButton').disabled = saveWasDisabled;
+
+        updateBatchRecoveryPanel();
+        updateBatchSelection();
+    }
+}
+
+$('batchCancelButton').addEventListener(
+    'click',
+    () => withBatchLock(cancelPendingBatch)
+);
+
+async function withManagerMutation(operation) {
+
+    if (batchSubmitting) {
+        message('Aguarde a operação em andamento.');
+        return;
+    }
+
+    await withBatchLock(async () => {
+
+        if (batchSubmitting) return;
+
+        batchSubmitting = true;
+
+        const controls = Array.from(
+            $('osForm').querySelectorAll(
+                'input, select, textarea, button'
+            )
+        ).filter(el => !el.disabled);
+
+        controls.forEach(el => {
+            el.disabled = true;
+        });
+
+        try {
+
+            await operation();
+
+        } finally {
+
+            controls.forEach(el => {
+                el.disabled = false;
+            });
+
+            batchSubmitting = false;
+
+            updateBatchRecoveryPanel();
+            updateBatchSelection();
+        }
+    });
+}
+
+function batchStorageKey() {
+
+    if (!currentUser?.id || !profile?.organization_id) {
+        throw new Error('Identidade do gestor indisponível.');
+    }
+
+    return 'atma.pendingBatch.v1712.' +
+        profile.organization_id + '.' +
+        currentUser.id;
+}
+
+async function batchFingerprint(payload) {
+
+    const bytes = new TextEncoder().encode(
+        JSON.stringify(payload)
+    );
+
+    const digest = await crypto.subtle.digest(
+        'SHA-256',
+        bytes
+    );
+
+    return Array.from(new Uint8Array(digest))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+function restorePendingBatch() {
+
+    const raw = localStorage.getItem(batchStorageKey());
+
+    if (!raw) {
+        pendingBatch = null;
+        updateBatchRecoveryPanel();
+        return;
+    }
+
+    const saved = JSON.parse(raw);
+
+    if (!saved.requestId ||
+        !/^[a-f0-9]{64}$/.test(saved.fingerprint)) {
+
+        throw new Error(
+            'Registro de envio pendente inválido.'
+        );
+    }
+
+    pendingBatch = saved;
+    updateBatchRecoveryPanel();
+}
+
+function persistPendingBatch(record) {
+
+    localStorage.setItem(
+        batchStorageKey(),
+        JSON.stringify(record)
+    );
+
+    pendingBatch = record;
+    updateBatchRecoveryPanel();
+}
+
+function clearPendingBatch() {
+
+    localStorage.removeItem(batchStorageKey());
+
+    pendingBatch = null;
+    updateBatchRecoveryPanel();
+}
+
+window.addEventListener('beforeunload', event => {
+
+    if (batchSubmitting || pendingBatch) {
+
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+
+function batchInputs() {
+    return Array.from(
+        document.querySelectorAll(
+            '#batchEquipmentList input[type="checkbox"]'
+        )
+    );
+}
+
+function selectedEquipmentIds() {
+    return batchInputs()
+        .filter(input => input.checked)
+        .map(input => input.value);
+}
+
+function updateBatchSelection() {
+
+    const inputs = batchInputs();
+    const total = inputs.length;
+    const selected = selectedEquipmentIds().length;
+    const noEquipment = $('batchNoEquipment').checked;
+
+    $('batchSelectAll').checked =
+        total > 0 && selected === total;
+
+    $('batchSelectAll').indeterminate =
+        selected > 0 && selected < total;
+
+    $('batchSelectAll').disabled =
+        total === 0 ||
+        total > 100 ||
+        noEquipment ||
+        batchSubmitting;
+
+    inputs.forEach(input => {
+        input.disabled = noEquipment || batchSubmitting;
+    });
+
+    $('batchNoEquipment').disabled = batchSubmitting;
+
+    $('batchEquipmentCount').textContent =
+        selected + ' de ' + total +
+        ' equipamentos selecionados';
+
+    if (!editingId) {
+        $('saveButton').textContent =
+            selected > 1
+                ? 'Gerar ' + selected + ' Ordens de Serviço'
+                : 'Abrir Ordem de Serviço';
+    }
+}
+
+function renderBatchEquipment() {
+
+    const customerId = $('customer_id').value;
+    const list = $('batchEquipmentList');
+
+    list.replaceChildren();
+
+    $('batchEquipmentPanel').hidden = !!editingId;
+    $('equipment_id').hidden = !editingId;
+
+    if (editingId) return;
+
+    $('batchNoEquipment').checked = false;
+
+    const available = equipment.filter(e =>
+        e.customer_id === customerId &&
+        ['active', 'maintenance'].includes(e.status)
+    );
+
+    if (!available.length) {
+
+        const empty = document.createElement('div');
+        empty.className = 'batch-empty';
+
+        empty.textContent = customerId
+            ? 'Nenhum equipamento disponível.'
+            : 'Selecione um cliente.';
+
+        list.appendChild(empty);
+    }
+
+    available.forEach(e => {
+
+        const label = document.createElement('label');
+        label.className = 'batch-check';
+
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = e.id;
+
+        input.addEventListener('change', () => {
+
+            if (selectedEquipmentIds().length > 100) {
+                input.checked = false;
+                message('Limite de 100 equipamentos por lote.');
+            }
+
+            updateBatchSelection();
+        });
+
+        const text = document.createElement('span');
+        text.textContent = e.tag + ' - ' + e.name;
+
+        label.append(input, text);
+        list.appendChild(label);
+    });
+
+    updateBatchSelection();
+}
+
+$('batchSelectAll').addEventListener('change', () => {
+
+    const inputs = batchInputs();
+
+    if (inputs.length > 100) {
+        $('batchSelectAll').checked = false;
+        message('Selecione até 100 equipamentos por lote.');
+        return;
+    }
+
+    inputs.forEach(input => {
+        input.checked = $('batchSelectAll').checked;
+    });
+
+    updateBatchSelection();
+});
+
+$('batchNoEquipment').addEventListener('change', () => {
+
+    if ($('batchNoEquipment').checked) {
+        batchInputs().forEach(input => {
+            input.checked = false;
+        });
+    }
+
+    updateBatchSelection();
+});
 
 const statuses = {
     open: 'Aberta',
@@ -555,6 +1492,8 @@ function filterEquipment() {
         'Sem equipamento específico',
         e => e.tag + ' - ' + e.name
     );
+
+    renderBatchEquipment();
 }
 
 async function iniciar() {
@@ -563,6 +1502,10 @@ async function iniciar() {
     if (!access) return;
     profile = access.profile;
     currentUser = access.user;
+
+    if (profile.role === 'manager') {
+        restorePendingBatch();
+    }
 
     $('reportsMenu').hidden = profile.role !== 'manager';
     $('reportsMenu').style.display = profile.role === 'manager' ? '' : 'none';
@@ -579,11 +1522,22 @@ async function iniciar() {
         .eq('organization_id', profile.organization_id)
         .order('name'));
 
-    equipment = check(await supabase
-        .from('equipment')
-        .select('id,customer_id,tag,name')
-        .eq('organization_id', profile.organization_id)
-        .order('tag'));
+    equipment = [];
+
+    for (let offset = 0; ; offset += 500) {
+
+        const page = check(await supabase
+            .from('equipment')
+            .select('id,customer_id,tag,name,status')
+            .eq('organization_id', profile.organization_id)
+            .order('tag')
+            .order('id')
+            .range(offset, offset + 499));
+
+        equipment.push(...page);
+
+        if (page.length < 500) break;
+    }
 
     if (profile.role === 'manager') {
 
@@ -616,15 +1570,59 @@ async function iniciar() {
 
     $('loading').hidden = true;
     $('app').hidden = false;
+
+    updateBatchRecoveryPanel();
+
+    if (pendingBatch) {
+        message(
+            'Existe um lote anterior sem confirmação. ' +
+            'Confira as OS cadastradas. Para repetir o envio, ' +
+            'informe exatamente os mesmos dados e equipamentos.'
+        );
+    }
 }
 
 async function carregarOrdens() {
 
-    orders = check(await supabase
-        .from('work_orders')
-        .select('*')
-        .eq('organization_id', profile.organization_id)
-        .order('os_number', { ascending: false }));
+    const loadedOrders = [];
+
+    let lastNumber = null;
+
+    while (true) {
+
+        let query = supabase
+            .from('work_orders')
+            .select('*')
+            .eq('organization_id', profile.organization_id)
+            .order('os_number', { ascending: false })
+            .limit(500);
+
+        if (lastNumber !== null) {
+            query = query.lt('os_number', lastNumber);
+        }
+
+        const page = check(await query);
+
+        if (!Array.isArray(page)) {
+            throw new Error('Resposta inválida da listagem.');
+        }
+
+        if (!page.length) break;
+
+        loadedOrders.push(...page);
+
+        const nextNumber = page[page.length - 1].os_number;
+
+        if (nextNumber == null ||
+            nextNumber === lastNumber) {
+
+            throw new Error('Falha na paginação das OS.');
+        }
+
+        lastNumber = nextNumber;
+    }
+
+    orders = loadedOrders;
 
     await Promise.all([
         countStatus('open', 'openCount'),
@@ -772,7 +1770,7 @@ function renderizar() {
                 action.className = 'action';
                 action.style.margin = '4px';
                 action.textContent = label;
-                action.onclick = async () => {
+                action.onclick = () => withManagerMutation(async () => {
                     const reason = prompt('Informe o motivo: ' + label);
                     if (!reason?.trim() || !confirm(label + ' — ' + osNumber(o.os_number) + '?')) return;
                     action.disabled = true;
@@ -783,7 +1781,7 @@ function renderizar() {
                         message('Operação realizada com sucesso.',true);
                     } catch(error) { message(error.message); }
                     finally { action.disabled = false; }
-                };
+                });
                 actions.appendChild(action);
             });
             if (['open', 'scheduled'].includes(o.status) && !o.started_at) {
@@ -792,6 +1790,7 @@ function renderizar() {
                 assign.style.margin = '5px 0';
                 assign.textContent = o.technician_id ? 'Reatribuir técnico' : 'Atribuir técnico';
                 assign.onclick = () => {
+                    if (batchSubmitting) return;
                     editar(o);
                     $('technician_id').disabled = false;
                     $('status').value = 'scheduled';
@@ -818,11 +1817,13 @@ function localDate(value) {
 }
 
 function statusOptions(order = null) {
-    const allowed = !order ? ['open','scheduled'] : [order.status, ...(order.status === 'open' && !order.started_at ? ['scheduled'] : []), ...(order.status === 'in_progress' ? ['waiting_material'] : []), ...(order.status === 'waiting_material' ? ['in_progress'] : []), 'cancelled'];
+    const allowed = !order ? ['scheduled'] : [order.status, ...(order.status === 'open' && !order.started_at ? ['scheduled'] : []), ...(order.status === 'in_progress' ? ['waiting_material'] : []), ...(order.status === 'waiting_material' ? ['in_progress'] : []), 'cancelled'];
     $('status').replaceChildren(...[...new Set(allowed)].map(v => new Option(statuses[v],v)));
-    $('status').value = order?.status || 'open';
+    $('status').value = order?.status || 'scheduled';
 }
 function editar(order) {
+
+    if (batchSubmitting) return;
 
     if (profile?.role !== 'manager' || ['completed','cancelled','waiting_approval'].includes(order.status)) return;
     editingId = order.id;
@@ -872,9 +1873,7 @@ function limpar() {
     $('cancelEdit').hidden = true;
 }
 
-$('osForm').addEventListener('submit', async event => {
-
-    event.preventDefault();
+async function submitWorkOrder() {
 
     if (profile?.role !== 'manager') return;
 
@@ -889,12 +1888,53 @@ $('osForm').addEventListener('submit', async event => {
         if (!['true','false'].includes(signatureChoice)) { message('Defina a obrigatoriedade das assinaturas.'); return; }
         payload.signature_required = signatureChoice === 'true';
         payload.customer_id = $('customer_id').value;
-        payload.equipment_id = $('equipment_id').value || null;
+        payload.equipment_ids = selectedEquipmentIds();
+
+        payload.equipment_id =
+            payload.equipment_ids[0] || null;
+
+        if (!payload.equipment_ids.length &&
+            !$('batchNoEquipment').checked) {
+
+            message(
+                'Selecione um equipamento ou indique serviço sem equipamento específico.'
+            );
+            return;
+        }
+
+        if (!technicians.some(
+            t => t.id === $('technician_id').value
+        )) {
+            message('Selecione o técnico responsável.');
+            return;
+        }
+
+        if (payload.equipment_ids.length > 100) {
+            message('Limite de 100 equipamentos por lote.');
+            return;
+        }
+        if (!payload.equipment_ids.length &&
+            $('batchNoEquipment').checked) {
+
+            payload.equipment_ids = [null];
+        }
+
         payload.maintenance_type = $('maintenance_type').value;
         if (!customers.some(c => c.id === payload.customer_id && c.active)) { message('Selecione um cliente ativo.'); return; }
     }
 
+    if (batchSubmitting) return;
+
+    batchSubmitting = true;
     $('saveButton').disabled = true;
+
+    const lockedFields = Array.from(
+        $('osForm').querySelectorAll('input, select, textarea, button')
+    ).filter(el => !el.disabled);
+
+    lockedFields.forEach(el => {
+        el.disabled = true;
+    });
 
     try {
 
@@ -912,32 +1952,126 @@ $('osForm').addEventListener('submit', async event => {
             result = await supabase.rpc('edit_work_order_manual_status', {
                 p_work_order_id: editingId, p_title: payload.title,
                 p_description: payload.description, p_priority: payload.priority,
-                p_due_at: payload.due_at, p_technician_id: $('technician_id').disabled ? old.technician_id : ($('technician_id').value || null),
+                p_due_at: payload.due_at, p_technician_id: !lockedFields.includes($('technician_id')) ? old.technician_id : ($('technician_id').value || null),
                 p_status: target, p_reason: reason, p_expected_status: old.status
             });
 
         } else {
 
-            result = await supabase.rpc('create_work_order_manual_status', {
-                p_status: $('status').value,
-                p_technician_id: $('technician_id').value || null,
-                p_customer_id: payload.customer_id,
-                p_equipment_id: payload.equipment_id,
-                p_title: payload.title,
-                p_description: payload.description,
-                p_maintenance_type: payload.maintenance_type,
-                p_priority: payload.priority,
-                p_due_at: payload.due_at,
-                p_signature_required: payload.signature_required
-            });
+            if (payload.equipment_ids.length > 0) {
+
+                const batchPayload = {
+                    p_customer_id: payload.customer_id,
+                    p_equipment_ids:
+                        [...payload.equipment_ids].sort(),
+                    p_title: payload.title,
+                    p_description: payload.description,
+                    p_maintenance_type: payload.maintenance_type,
+                    p_priority: payload.priority,
+                    p_due_at: payload.due_at,
+                    p_technician_id: $('technician_id').value,
+                    p_signature_required: payload.signature_required
+                };
+
+                const fingerprint = await batchFingerprint(batchPayload);
+
+                restorePendingBatch();
+
+                if (pendingBatch &&
+                    pendingBatch.fingerprint !== fingerprint) {
+
+                    throw new Error(
+                        'Existe um envio anterior sem confirmação. ' +
+                        'Confira a listagem ou repita o envio com os mesmos dados.'
+                    );
+                }
+
+                if (!pendingBatch) {
+
+                    const confirmationText =
+                        payload.equipment_ids.length === 1 &&
+                        payload.equipment_ids[0] === null
+
+                        ? 'Confirmar abertura de uma OS programada sem equipamento específico?'
+
+                        : 'Confirmar abertura de ' +
+                          payload.equipment_ids.length +
+                          ' OS programada(s)?';
+
+                    if (!confirm(confirmationText)) return;
+
+                    persistPendingBatch({
+                        fingerprint,
+                        requestId: crypto.randomUUID(),
+                        createdAt: new Date().toISOString()
+                    });
+                }
+
+                result = await supabase.rpc(
+                    'create_work_orders_batch',
+                    {
+                        ...batchPayload,
+                        p_request_id: pendingBatch.requestId
+                    }
+                );
+
+                // Preservar a requisicao ate confirmacao.
+                // Uma falha nao deve gerar automaticamente
+                // um novo identificador de envio.
+
+            } else {
+
+                throw new Error(
+                    'Seleção inválida para abertura de OS.'
+                );
+            }
         }
 
         const saved = check(result);
 
+        if (!editingId && payload.equipment_ids?.length) {
+
+            if (!saved?.success ||
+                saved.request_id !== pendingBatch?.requestId ||
+                saved.total_created !== payload.equipment_ids.length ||
+                !Array.isArray(saved.orders) ||
+                saved.orders.length !== saved.total_created ||
+                saved.status !== 'scheduled' ||
+                saved.technician_id !== $('technician_id').value ||
+                saved.orders.some(order =>
+                    !order.id ||
+                    order.os_number == null ||
+                    order.status !== 'scheduled' ||
+                    order.technician_id !== $('technician_id').value ||
+                    order.signature_required !== payload.signature_required
+                ) ||
+                JSON.stringify(
+                    saved.orders.map(order => order.equipment_id).sort()
+                ) !== JSON.stringify(
+                    [...payload.equipment_ids].sort()
+                )) {
+
+                throw new Error(
+                    'Resposta do lote inválida. ' +
+                    'Consulte o envio pendente.'
+                );
+            }
+
+            clearPendingBatch();
+        }
+
+        lockedFields.forEach(el => {
+            el.disabled = false;
+        });
+
         limpar();
 
         message(
-            osNumber(saved.os_number) + ' salva com sucesso!',
+            saved.total_created
+                ? saved.total_created +
+                  ' OS programada(s) com sucesso!'
+                : osNumber(saved.os_number) +
+                  ' salva com sucesso!',
             true
         );
 
@@ -953,11 +2087,28 @@ $('osForm').addEventListener('submit', async event => {
 
     } finally {
 
+        batchSubmitting = false;
+
+        lockedFields.forEach(el => {
+            el.disabled = false;
+        });
+
         $('saveButton').disabled = false;
+
+        updateBatchSelection();
     }
+}
+
+$('osForm').addEventListener('submit', event => {
+
+    event.preventDefault();
+
+    if (batchSubmitting) return;
+
+    void withBatchLock(submitWorkOrder);
 });
 
-$('assignButton').addEventListener('click', async () => {
+$('assignButton').addEventListener('click', () => withManagerMutation(async () => {
     const id = editingId;
     const technician = $('technician_id').value;
     if (profile?.role !== 'manager' || !id || !technicians.some(t => t.id === technician)) { message('Selecione um técnico válido.'); return; }
@@ -969,7 +2120,7 @@ $('assignButton').addEventListener('click', async () => {
         message('Técnico atribuído com sucesso.',true);
     } catch(error) { message(error.message); }
     finally { $('assignButton').disabled = false; }
-});
+}));
 
 
 $('customer_id').addEventListener('change', filterEquipment);
@@ -979,9 +2130,16 @@ $('search').addEventListener('input', renderizar);
 $('filterStatus').addEventListener('change', renderizar);
 $('filterTechnician').addEventListener('change', renderizar);
 
-$('cancelEdit').addEventListener('click', limpar);
+$('cancelEdit').addEventListener('click', () => {
+    if (batchSubmitting) return;
+    limpar();
+});
 
 $('logout').addEventListener('click', async () => {
+    if (batchSubmitting) {
+        message("Aguarde a conclusão do envio.");
+        return;
+    }
 
     const result = await supabase.auth.signOut();
 
@@ -1001,6 +2159,251 @@ iniciar().catch(error => {
     message(error.message);
 });
 
+</script>
+<script>
+(() => {
+
+    function initializeEquipmentDropdown() {
+
+        const panel = document.getElementById(
+            'batchEquipmentPanel'
+        );
+
+        const selectAll = document.getElementById(
+            'batchSelectAll'
+        );
+
+        const noEquipment = document.getElementById(
+            'batchNoEquipment'
+        );
+
+        if (!panel || !selectAll || !noEquipment) {
+            console.error('ATMA: seletor indisponivel.');
+            return;
+        }
+
+        const trigger = document.createElement('button');
+
+        trigger.type = 'button';
+        trigger.id = 'atmaEquipmentTrigger';
+
+        trigger.setAttribute(
+            'aria-expanded', 'false'
+        );
+
+        trigger.setAttribute(
+            'aria-controls', 'atmaEquipmentDropdown'
+        );
+
+        trigger.innerHTML =
+            '<span id="atmaEquipmentSummary">' +
+            'Selecionar equipamentos</span>' +
+            '<span id="atmaEquipmentArrow" ' +
+            'aria-hidden="true"></span>';
+
+        const dropdown = document.createElement('div');
+
+        dropdown.id = 'atmaEquipmentDropdown';
+        dropdown.hidden = true;
+
+        // Preservar os controles e eventos existentes.
+
+        while (panel.firstChild) {
+            dropdown.appendChild(panel.firstChild);
+        }
+
+        const footer = document.createElement('div');
+
+        footer.id = 'atmaEquipmentFooter';
+
+        const confirmButton =
+            document.createElement('button');
+
+        confirmButton.type = 'button';
+        confirmButton.id = 'atmaEquipmentConfirm';
+        confirmButton.textContent = 'Confirmar seleção';
+
+        footer.appendChild(confirmButton);
+        dropdown.appendChild(footer);
+
+        panel.appendChild(trigger);
+        panel.appendChild(dropdown);
+
+        const summary = document.getElementById(
+            'atmaEquipmentSummary'
+        );
+
+        function updateSummary() {
+
+            const boxes = Array.from(
+                dropdown.querySelectorAll(
+                    'input[type="checkbox"]'
+                )
+            ).filter(box =>
+                box !== selectAll &&
+                box !== noEquipment
+            );
+
+            const selected = boxes.filter(
+                box => box.checked
+            );
+
+            if (noEquipment.checked) {
+
+                summary.textContent =
+                    'Sem equipamento específico';
+
+            } else if (!selected.length) {
+
+                summary.textContent =
+                    'Selecionar equipamentos';
+
+            } else if (
+                selected.length === boxes.length
+            ) {
+
+                summary.textContent =
+                    'Todas as máquinas (' +
+                    selected.length + ')';
+
+            } else if (selected.length === 1) {
+
+                const label = selected[0].closest('label');
+
+                summary.textContent =
+                    label?.textContent.trim() ||
+                    '1 equipamento selecionado';
+
+            } else {
+
+                summary.textContent =
+                    selected.length +
+                    ' equipamentos selecionados';
+            }
+
+            summary.title = summary.textContent;
+
+            const save = document.getElementById(
+                'saveButton'
+            );
+
+            trigger.disabled = Boolean(save?.disabled);
+
+            if (trigger.disabled || panel.hidden) {
+                closeDropdown();
+            }
+        }
+
+        function closeDropdown() {
+
+            dropdown.hidden = true;
+
+            trigger.setAttribute(
+                'aria-expanded', 'false'
+            );
+        }
+
+        trigger.addEventListener('click', () => {
+
+            if (trigger.disabled) return;
+
+            dropdown.hidden = !dropdown.hidden;
+
+            trigger.setAttribute(
+                'aria-expanded',
+                String(!dropdown.hidden)
+            );
+
+            updateSummary();
+        });
+
+        confirmButton.addEventListener('click', () => {
+
+            updateSummary();
+            closeDropdown();
+            trigger.focus();
+        });
+
+        dropdown.addEventListener(
+            'change', updateSummary
+        );
+
+        document.addEventListener('click', event => {
+
+            if (!panel.contains(event.target)) {
+                closeDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+
+            if (event.key === 'Escape' &&
+                !dropdown.hidden) {
+
+                closeDropdown();
+                trigger.focus();
+            }
+        });
+
+        document.getElementById('customer_id')
+            ?.addEventListener('change', () => {
+
+                closeDropdown();
+                queueMicrotask(updateSummary);
+            });
+
+        panel.closest('form')
+            ?.addEventListener('reset', () => {
+
+                closeDropdown();
+                queueMicrotask(updateSummary);
+            });
+
+        const observer = new MutationObserver(
+            updateSummary
+        );
+
+        observer.observe(dropdown, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['checked', 'disabled']
+        });
+
+        observer.observe(panel, {
+            attributes: true,
+            attributeFilter: ['hidden']
+        });
+
+        const save = document.getElementById(
+            'saveButton'
+        );
+
+        if (save) {
+
+            observer.observe(save, {
+                attributes: true,
+                attributeFilter: ['disabled']
+            });
+        }
+
+        updateSummary();
+
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeEquipmentDropdown
+        );
+
+    } else {
+
+        initializeEquipmentDropdown();
+    }
+
+})();
 </script>
 </body>
 </html>
