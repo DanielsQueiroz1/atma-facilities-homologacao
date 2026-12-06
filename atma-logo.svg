@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110">
+  <title>ATMA Facilities</title>
+  <path d="M10 76 L67 8 Q82 -6 97 12 L141 53 H111 L82 26 L40 76 Z" fill="#6999ed"/>
+  <path d="M144 51 Q144 26 173 26 H246 Q253 26 253 33 V44 Q253 51 246 51 H171 V100 Q171 106 164 106 H151 Q144 106 144 100Z" fill="#e0444d"/>
+  <rect x="48" y="57" width="191" height="25" rx="5" fill="#30549e"/>
+  <text x="144" y="74" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="white" text-anchor="middle">ATMA FACILITIES</text>
+</svg>

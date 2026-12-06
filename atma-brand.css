@@ -1,0 +1,107 @@
+.atma-brand-refresh {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: min(180px, 100%) !important;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 8px !important;
+    margin: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: box-shadow .2s ease;
+}
+.atma-brand-refresh img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 85px;
+    object-fit: contain;
+}
+.atma-brand-refresh:hover {
+    box-shadow: 0 0 0 3px #30549e55;
+}
+.atma-brand-refresh:focus-visible {
+    outline: 3px solid #448bd0;
+    outline-offset: 3px;
+}
+.brand .atma-brand-refresh {
+    width: min(220px, 100%) !important;
+}
+@media (max-width: 600px) {
+    header .atma-brand-refresh {
+        width: 130px !important;
+    }
+}
+
+/* ===== ATMA V17.11K ===== */
+
+:root {
+    --atma-navy: #102639;
+    --atma-petroleum: #285674;
+    --atma-blue: #6999ed;
+    --atma-red: #e0444d;
+    --atma-gradient: linear-gradient(
+        135deg, #102639 0%, #285674 100%
+    );
+}
+
+button.atma-brand-refresh {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 8px;
+    padding: 6px 8px !important;
+    cursor: pointer;
+    transition: transform .2s ease, filter .2s ease;
+}
+
+button.atma-brand-refresh img {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+button.atma-brand-refresh:hover {
+    transform: scale(1.025);
+    filter: brightness(1.12);
+}
+
+button.atma-brand-refresh:active {
+    transform: scale(.98);
+}
+
+button.atma-brand-refresh:focus-visible {
+    outline: 2px solid #6999ed;
+    outline-offset: 4px;
+}
+
+.brand:has(.atma-brand-refresh),
+.logo:has(.atma-brand-refresh),
+header:has(.atma-brand-refresh) {
+
+    color: #ffffff;
+}
+
+.brand:has(.atma-brand-refresh) p,
+.logo:has(.atma-brand-refresh) p {
+    color: #d0e1ef !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button.atma-brand-refresh {
+        transition: none;
+    }
+    button.atma-brand-refresh:hover {
+        transform: none;
+    }
+}
+
+/* ===== FIM V17.11K ===== */
