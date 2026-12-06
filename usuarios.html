@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[HOMOLOGAÇÃO] ATMA Facilities | Usuários</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f2f5f8;
+    color: #263445;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    background: #142d45;
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 24px 15px;
+    overflow-y: auto;
+}
+
+.logo {
+    padding: 10px 15px 25px;
+    border-bottom: 1px solid #ffffff25;
+    margin-bottom: 20px;
+}
+
+.logo h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.logo p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #c5d8e8;
+}
+
+.menu button,
+.menu a {
+    display: block;
+    width: 100%;
+    border: none;
+    text-align: left;
+    background: transparent;
+    color: #d5e3ef;
+    padding: 14px 15px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.menu a:hover,
+.menu button:hover,
+.menu .active {
+    background: #285b80;
+    color: white;
+}
+
+.menu button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.main {
+    margin-left: 245px;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e0e5eb;
+}
+
+.user {
+    text-align: right;
+    font-size: 14px;
+}
+
+.user small {
+    display: block;
+    color: #718096;
+    margin-top: 5px;
+}
+
+.content {
+    padding: 30px;
+}
+
+.content h2 {
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: #718096;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 10px #00000008;
+    border-left: 4px solid #285b80;
+}
+
+.card p {
+    font-size: 14px;
+    color: #718096;
+    margin: 0;
+}
+
+.card h3 {
+    font-size: 34px;
+    margin: 15px 0 0;
+}
+
+.blue { border-left-color: #2563eb; }
+.orange { border-left-color: #d97706; }
+.green { border-left-color: #16a34a; }
+.purple { border-left-color: #7c3aed; }
+.red { border-left-color: #dc2626; }
+.emergency { border-left-color: #ea580c; }
+.cyan { border-left-color: #0891b2; }
+.gray { border-left-color: #64748b; }
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px #00000008;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.donut-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    min-height: 230px;
+}
+
+.donut {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: grid;
+    place-items: center;
+}
+
+.donut-center {
+    width: 140px;
+    height: 140px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center strong {
+    font-size: 35px;
+}
+
+.donut-center small {
+    color: #718096;
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.priority-item {
+    margin: 20px 0;
+}
+
+.priority-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.track {
+    height: 12px;
+    background: #edf2f7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    width: 0;
+    border-radius: 10px;
+    transition: width .3s;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e0e5eb;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #f2f5f8;
+    white-space: nowrap;
+}
+
+.tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.tag-open {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.tag-progress {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.tag-completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.tag-emergency {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.tag-neutral {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.primary {
+    background: #285b80;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.primary:disabled {
+    opacity: .5;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.panel-header h3 {
+    margin: 0;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #718096;
+}
+
+.status {
+    color: #16803c;
+    font-size: 14px;
+}
+
+#lastUpdate {
+    font-size: 12px;
+    color: #718096;
+}
+
+#logout {
+    background: #a82b36;
+    margin-top: 25px;
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #718096;
+}
+
+@media(max-width: 1100px) {
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .content {
+        padding: 15px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .cards {
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h3 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+}
+
+</style>
+<meta name="robots" content="noindex, nofollow">
+<style>
+.atma-homologacao-badge{display:block;width:fit-content;max-width:100%;margin:8px 0 0;padding:5px 8px;border-radius:4px;background:#fde68a;color:#422006;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.3px;text-align:center;overflow-wrap:anywhere}
+.brand .atma-homologacao-badge{margin:10px auto 0}
+</style>
+<link rel="stylesheet" href="./atma-brand.css?v=17.11l">
+<script defer src="./atma-brand.js?v=17.11l"></script>
+<link rel="stylesheet" href="./usuarios.css?v=17.13g4c">
+</head>
+
+<body>
+
+<p id="loading" style="padding:25px">
+    Validando acesso...
+</p>
+
+<div id="app" hidden>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <button type="button" class="atma-brand-refresh" title="Atualizar página" aria-label="ATMA Facilities - Atualizar página"><img src="./atma-logo.svg" alt="ATMA Facilities"></button>
+        <span class="atma-homologacao-badge">HOMOLOGAÇÃO · SOMENTE TESTES</span>
+    </div>
+
+    <nav class="menu">
+
+        <a href="./index.html">
+            Dashboard
+        </a>
+
+        <a href="./ordens.html">
+            Ordens de Serviço
+        </a>
+
+        <a href="./equipamentos.html">
+            Equipamentos
+        </a>
+
+        <a href="./preventivas.html">Preventivas</a>
+        <button disabled>Checklists</button>
+        <a id="reportsMenu" href="./relatorios.html" hidden>Relatórios</a>
+<a id="techMenu" href="./tecnico.html" hidden>Meus atendimentos</a>
+        <button disabled>Histórico</button>
+
+        <a href="./clientes.html">
+            Clientes
+        </a>
+
+        <a class="active" href="./usuarios.html" aria-current="page">Usuários</a>
+        <button disabled>Configurações</button>
+
+        <button id="logout">
+            Sair do sistema
+        </button>
+
+    </nav>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+    <strong>Gestão de usuários</strong><span id="atma-notification-host"></span>
+
+    <div class="user">
+        <strong id="userName">Carregando...</strong>
+        <small id="userRole"></small>
+    </div>
+
+</header>
+
+<section class="content">
+
+<div class="heading">
+    <div>
+        <h2>Gestão de usuários</h2>
+        <p class="subtitle">
+            Gerencie os colaboradores da sua organização.
+        </p>
+    </div>
+    <button class="primary" id="newUser" disabled>
+        + Novo usuário
+    </button>
+</div>
+
+<div class="cards">
+    <div class="card blue">
+        <p>Total de usuários</p>
+        <h3 id="totalUsers">—</h3>
+    </div>
+    <div class="card purple">
+        <p>Gestores</p>
+        <h3 id="totalManagers">—</h3>
+    </div>
+    <div class="card cyan">
+        <p>Técnicos</p>
+        <h3 id="totalTechnicians">—</h3>
+    </div>
+    <div class="card green">
+        <p>Usuários ativos</p>
+        <h3 id="totalActive">—</h3>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Usuários cadastrados</h3>
+        <button class="primary" id="refresh">
+            Atualizar
+        </button>
+    </div>
+
+    <div class="user-filters">
+        <input id="search" type="search"
+            aria-label="Pesquisar usuário"
+            placeholder="Pesquisar nome ou e-mail...">
+
+        <select id="roleFilter" aria-label="Perfil">
+            <option value="">Todos os perfis</option>
+            <option value="manager">Gestores</option>
+            <option value="technician">Técnicos</option>
+        </select>
+
+        <select id="statusFilter" aria-label="Status">
+            <option value="">Todos os status</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+        </select>
+    </div>
+
+    <p id="message" role="status">
+        Módulo em preparação.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                    <th>Status</th>
+                    <th>OS pendentes</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="userList">
+                <tr>
+                    <td colspan="6" class="empty">
+                        Aguardando integração dos usuários.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Histórico administrativo</h3>
+    <p class="subtitle">
+        Consulta disponível após integração.
+    </p>
+</div>
+
+<div class="panel">
+    <h3>Operações de senha pendentes</h3>
+    <p class="subtitle">
+        Consulta disponível após integração.
+    </p>
+</div>
+
+</section>
+
+<footer>
+    ATMA Facilities © 2026 |
+    Sistema de Gestão de Manutenção
+</footer>
+
+</main>
+
+</div>
+
+<script type="module" src="./usuarios.js?v=17.13g4c"></script>
+
+</body>
+</html>

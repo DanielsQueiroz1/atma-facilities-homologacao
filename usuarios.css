@@ -1,0 +1,71 @@
+/* ATMA Facilities - V17.13G.3A */
+
+.user-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.user-filters input,
+.user-filters select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccd5df;
+    border-radius: 7px;
+    background: white;
+    color: #263445;
+    font-size: 14px;
+}
+
+#message {
+    color: #718096;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#userList td {
+    overflow-wrap: anywhere;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 750px) {
+    .user-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .table-wrap table {
+        min-width: 700px;
+    }
+}
+
+/* ===== V17.13G.4C ===== */
+
+.self-label {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #718096;
+}
+
+.user-action {
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#userList .tag {
+    white-space: nowrap;
+}
+
+/* ===== FIM V17.13G.4C ===== */
