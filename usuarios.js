@@ -310,6 +310,7 @@ async function refreshUsers() {
     loading = true;
     creationAuthorized = false;
     editAuthorized = false;
+    activationAuthorized = false;
 
     clearUsers('Carregando usuários...');
     updateCreateSubmit();
@@ -343,6 +344,7 @@ async function refreshUsers() {
             health.capabilities?.create === true;
 
         editAuthorized = health.capabilities?.update === true;
+        activationAuthorized = health.capabilities?.activation === true;
 
         if (health.capabilities?.list !== true) {
             throw new Error('Listagem indisponível.');
@@ -368,6 +370,7 @@ async function refreshUsers() {
 
         creationAuthorized = false;
         editAuthorized = false;
+        activationAuthorized = false;
 
         if (!closing) {
 
@@ -495,14 +498,14 @@ $('logout').addEventListener('click', async () => {
 
 
 
-iniciar().catch(() => {
+queueMicrotask(() => iniciar().catch(() => {
 
     $('app').hidden = true;
     $('loading').hidden = false;
 
     $('loading').textContent =
         'Não foi possível validar o acesso.';
-});
+}));
 
 // ===== V17.13G.5A =====
 
@@ -1120,6 +1123,7 @@ function updateEditSubmit() {
         phone !== (editTarget.phone ?? '')
     );
 
+    updateActivation();
     $('saveEditUser').disabled =
         !editAllowed() ||
         !changed ||
@@ -1179,7 +1183,10 @@ async function openEditUser(userId) {
             id: user.id,
             full_name: user.full_name ?? '',
             phone: user.phone ?? null,
-            updated_at: user.updated_at
+            updated_at: user.updated_at,
+            active: user.active,
+            pending_orders: user.pending_orders,
+            linked_plans: user.linked_plans
         });
 
         editBinding = {
@@ -1226,6 +1233,8 @@ function clearEditForm() {
     editBinding = null;
     $('editUserForm').reset();
     $('saveEditUser').disabled = true;
+    $('activationReason').value = '';
+    updateActivation();
     editMessage('');
 }
 
@@ -1380,6 +1389,65 @@ $('editUserDialog').addEventListener('cancel', event => {
     if (editBusy) event.preventDefault();
 });
 
-$('editUserDialog').addEventListener('close', clearEditForm);
+$('editUserDialog').addEventListener('close', () => { if (!$('editUserDialog').open) clearEditForm(); });
 
 // ===== FIM V17.13G.6D.2 =====
+
+// V17.13G.7CD - ativacao controlada
+let activationAuthorized = false;
+let activationUncertain = false;
+function activationAllowed() {
+    return activationAuthorized && !activationUncertain && !editUncertain && !closing && !loading && ready &&
+        !editBusy && !createBusy && profile?.role === 'manager' && location.origin === ORIGIN &&
+        Boolean(editTarget && editBinding && editTarget.id !== profile.id) && $('editUserDialog').open &&
+        $('editName').value.trim() === editTarget.full_name && ($('editPhone').value.trim() || null) === editTarget.phone &&
+        (!editTarget.active || (Number(editTarget.pending_orders) === 0 && editTarget.pending_orders != null &&
+            Number(editTarget.linked_plans) === 0 && editTarget.linked_plans != null && $('activationReason').value.trim().length > 0));
+}
+function updateActivation() {
+    $('editActivation').disabled = !activationAllowed();
+    $('activationReason').disabled = editBusy || !activationAuthorized || !editTarget?.active || activationUncertain;
+    $('activationInfo').textContent = activationUncertain ? 'Operação não confirmada. Solicite verificação administrativa antes de repetir.' :
+        !activationAuthorized ? 'Alteração de situação indisponível.' : editTarget ?
+        `OS pendentes: ${editTarget.pending_orders ?? '—'} | Planos vinculados: ${editTarget.linked_plans ?? '—'}. Salve ou descarte alterações cadastrais antes de alterar a situação.` : '';
+}
+$('activationReason').addEventListener('input', updateActivation);
+$('editActivation').addEventListener('click', async () => {
+    if (!activationAllowed()) return;
+    const target = editTarget, expected = editBinding, active = !target.active;
+    const reason = active ? null : $('activationReason').value.trim();
+    if (!confirm(active ? 'Confirmar reativação deste usuário?' : 'Confirmar desativação? O acesso será bloqueado.')) return;
+    editBusy = true;
+    lockEditForm(true);
+    updateActivation();
+    let sent = false, confirmed = false;
+    try {
+        const health = await request({action: 'health'}, expected);
+        const binding = await getCreationSessionBinding();
+        if (health.capabilities?.activation !== true || closing || editTarget !== target ||
+            !$('editUserDialog').open || !sameSession(binding, expected) || !sameSession(binding, pageSessionBinding)) throw new Error('authorization');
+        sent = true;
+        const {data, error} = await supabase.functions.invoke(API, {headers: {Authorization: `Bearer ${binding.accessToken}`}, body: {
+            action: active ? 'activate' : 'deactivate', user_id: target.id, reason,
+            expected_actor_id: binding.actorId, expected_session_id: binding.sessionId,
+            expected_organization_id: binding.organizationId, expected_updated_at: target.updated_at
+        }});
+        const current = await getCreationSessionBinding();
+        if (error || closing || !sameSession(current, expected) || data?.success !== true ||
+            data.user_id !== target.id || data.organization_id !== expected.organizationId || data.active !== active ||
+            typeof data.changed !== 'boolean' || typeof data.updated_at !== 'string' || !Number.isFinite(Date.parse(data.updated_at))) throw new Error('unconfirmed');
+        confirmed = true;
+    } catch {
+        activationAuthorized = false;
+        if (sent) activationUncertain = true;
+        if (!closing) editMessage(sent ? 'Operação não confirmada. Não repita antes de verificação administrativa.' : 'Operação indisponível. Nenhuma solicitação enviada.');
+    } finally {
+        editBusy = false;
+        if (!closing) lockEditForm(false);
+    }
+    if (confirmed && !closing) {
+        closeEditUser();
+        await refreshUsers();
+        if (!closing) message(ready ? 'Situação confirmada.' : 'Situação confirmada; atualize a listagem.');
+    }
+});

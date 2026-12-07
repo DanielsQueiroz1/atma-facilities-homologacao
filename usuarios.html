@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -610,7 +609,7 @@ footer {
 
 </div>
 
-<script type="module" src="./usuarios.js?v=17.13g6e4c"></script>
+<script type="module" src="./usuarios.js?v=17.13g7cd"></script>
 
 <dialog id="createUserDialog" class="user-dialog">
 
@@ -792,7 +791,10 @@ footer {
             Desativar usuário
         </button>
 
-        <small>Disponíveis nas próximas etapas.</small>
+        <small>Redefinição de senha disponível em etapa posterior.</small>
+        <p id="activationInfo" role="status"></p>
+        <label for="activationReason">Motivo da desativação (obrigatório)</label>
+        <textarea id="activationReason" maxlength="500" rows="3"></textarea>
     </div>
 
 </dialog>
