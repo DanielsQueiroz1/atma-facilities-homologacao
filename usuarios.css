@@ -219,3 +219,31 @@ button:disabled {
 }
 
 /* ===== FIM V17.13G.6D.2 ===== */
+
+/* ATMA V17.16B - administrative panels */
+.user-admin-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.user-admin-panel h3 { flex: 0 0 100%; margin: 0 0 6px; }
+.user-admin-panel label { font-size: 14px; font-weight: 600; }
+.user-admin-panel select {
+    min-width: 0; max-width: 100%; padding: 11px 12px;
+    border: 1px solid #ccd5df; border-radius: 7px;
+    background: white; color: #263445; font-size: 14px;
+}
+.user-admin-panel button { min-height: 42px; font-size: 14px; }
+.user-admin-panel button:disabled { opacity: .5; cursor: not-allowed; }
+.user-admin-panel :is(#historyResult, #operationsResult) {
+    flex: 0 0 100%; min-width: 0; margin: 4px 0 0;
+    color: #526477; font-size: 14px; line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.user-admin-panel :is(#historyResult, #operationsResult):empty { display: none; }
+@media (max-width: 600px) {
+    .user-admin-panel select { flex: 1 1 70%; }
+    .user-admin-panel .primary { flex: 1 1 100%; }
+    .user-admin-panel .secondary-button { flex: 1 1 40%; }
+}

@@ -432,7 +432,7 @@ footer {
 </style>
 <link rel="stylesheet" href="./atma-brand.css?v=17.11l">
 <script defer src="./atma-brand.js?v=17.11l"></script>
-<link rel="stylesheet" href="./usuarios.css?v=17.13g6d2">
+<link rel="stylesheet" href="./usuarios.css?v=17.16b">
 </head>
 
 <body>
@@ -584,15 +584,15 @@ footer {
     </div>
 </div>
 
-<div class="panel">
+<div class="panel user-admin-panel">
     <h3>Histórico administrativo</h3>
     <label for="historyFilter">Ação</label><select id="historyFilter"><option value="">Todas</option><option value="created">Criação</option><option value="updated">Edição</option><option value="activated">Ativação</option><option value="deactivated">Desativação</option><option value="password_reset_requested">Redefinição solicitada</option></select>
-    <button type="button" id="historyLoad">Consultar</button><button type="button" id="historyPrev">Anterior</button><button type="button" id="historyNext">Próxima</button><p id="historyResult" role="status" style="white-space:pre-wrap"></p>
+    <button type="button" id="historyLoad" class="primary">Consultar</button><button type="button" id="historyPrev" class="secondary-button">Anterior</button><button type="button" id="historyNext" class="secondary-button">Próxima</button><p id="historyResult" role="status" style="white-space:pre-wrap"></p>
 </div>
 
-<div class="panel">
+<div class="panel user-admin-panel">
     <h3>Operações de senha pendentes</h3>
-    <button type="button" id="operationsLoad">Consultar pendências</button><button type="button" id="operationsPrev">Anterior</button><button type="button" id="operationsNext">Próxima</button><p id="operationsResult" role="status" style="white-space:pre-wrap"></p>
+    <button type="button" id="operationsLoad" class="primary">Consultar pendências</button><button type="button" id="operationsPrev" class="secondary-button">Anterior</button><button type="button" id="operationsNext" class="secondary-button">Próxima</button><p id="operationsResult" role="status" style="white-space:pre-wrap"></p>
 </div>
 
 </section>
