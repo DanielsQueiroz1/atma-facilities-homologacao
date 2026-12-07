@@ -586,16 +586,13 @@ footer {
 
 <div class="panel">
     <h3>Histórico administrativo</h3>
-    <p class="subtitle">
-        Consulta disponível após integração.
-    </p>
+    <label for="historyFilter">Ação</label><select id="historyFilter"><option value="">Todas</option><option value="created">Criação</option><option value="updated">Edição</option><option value="activated">Ativação</option><option value="deactivated">Desativação</option><option value="password_reset_requested">Redefinição solicitada</option></select>
+    <button type="button" id="historyLoad">Consultar</button><button type="button" id="historyPrev">Anterior</button><button type="button" id="historyNext">Próxima</button><p id="historyResult" role="status" style="white-space:pre-wrap"></p>
 </div>
 
 <div class="panel">
     <h3>Operações de senha pendentes</h3>
-    <p class="subtitle">
-        Consulta disponível após integração.
-    </p>
+    <button type="button" id="operationsLoad">Consultar pendências</button><button type="button" id="operationsPrev">Anterior</button><button type="button" id="operationsNext">Próxima</button><p id="operationsResult" role="status" style="white-space:pre-wrap"></p>
 </div>
 
 </section>
@@ -609,7 +606,7 @@ footer {
 
 </div>
 
-<script type="module" src="./usuarios.js?v=17.13g7cd"></script>
+<script type="module" src="./usuarios.js?v=17.13g8c2"></script>
 
 <dialog id="createUserDialog" class="user-dialog">
 
@@ -782,7 +779,7 @@ footer {
     <div class="management-actions">
         <strong>Outras operações administrativas</strong>
 
-        <button type="button" class="secondary-button" disabled>
+        <label for="resetPassword">Senha temporária</label><input id="resetPassword" type="password" autocomplete="new-password" maxlength="72"><label for="resetConfirm">Confirmar senha</label><input id="resetConfirm" type="password" autocomplete="new-password" maxlength="72"><button type="button" id="resetSubmit" class="secondary-button" disabled>
             Redefinir senha
         </button>
 
@@ -791,7 +788,7 @@ footer {
             Desativar usuário
         </button>
 
-        <small>Redefinição de senha disponível em etapa posterior.</small>
+        <small>6 caracteres ou mais, maiúscula, minúscula e número. A troca será obrigatória.</small>
         <p id="activationInfo" role="status"></p>
         <label for="activationReason">Motivo da desativação (obrigatório)</label>
         <textarea id="activationReason" maxlength="500" rows="3"></textarea>

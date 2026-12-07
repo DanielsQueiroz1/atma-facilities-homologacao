@@ -311,6 +311,7 @@ async function refreshUsers() {
     creationAuthorized = false;
     editAuthorized = false;
     activationAuthorized = false;
+    resetAuthorized = false;
 
     clearUsers('Carregando usuários...');
     updateCreateSubmit();
@@ -345,6 +346,7 @@ async function refreshUsers() {
 
         editAuthorized = health.capabilities?.update === true;
         activationAuthorized = health.capabilities?.activation === true;
+        resetAuthorized = health.capabilities?.password_reset === true;
 
         if (health.capabilities?.list !== true) {
             throw new Error('Listagem indisponível.');
@@ -371,6 +373,7 @@ async function refreshUsers() {
         creationAuthorized = false;
         editAuthorized = false;
         activationAuthorized = false;
+    resetAuthorized = false;
 
         if (!closing) {
 
@@ -1124,6 +1127,7 @@ function updateEditSubmit() {
     );
 
     updateActivation();
+    updateReset();
     $('saveEditUser').disabled =
         !editAllowed() ||
         !changed ||
@@ -1142,6 +1146,7 @@ function lockEditForm(locked) {
     $('closeEditUser').disabled = locked;
     $('logout').disabled = locked || closing;
 
+    updateActivation(); updateReset();
     if (!locked) updateEditSubmit();
 }
 
@@ -1234,7 +1239,8 @@ function clearEditForm() {
     $('editUserForm').reset();
     $('saveEditUser').disabled = true;
     $('activationReason').value = '';
-    updateActivation();
+    $('resetPassword').value = ''; $('resetConfirm').value = '';
+    updateActivation(); updateReset();
     editMessage('');
 }
 
@@ -1439,6 +1445,7 @@ $('editActivation').addEventListener('click', async () => {
         confirmed = true;
     } catch {
         activationAuthorized = false;
+    resetAuthorized = false;
         if (sent) activationUncertain = true;
         if (!closing) editMessage(sent ? 'Operação não confirmada. Não repita antes de verificação administrativa.' : 'Operação indisponível. Nenhuma solicitação enviada.');
     } finally {
@@ -1451,3 +1458,57 @@ $('editActivation').addEventListener('click', async () => {
         if (!closing) message(ready ? 'Situação confirmada.' : 'Situação confirmada; atualize a listagem.');
     }
 });
+
+let resetAuthorized = false, resetUncertain = false;
+function resetAllowed() {
+    const p = $('resetPassword').value;
+    return resetAuthorized && !resetUncertain && !activationUncertain && !editUncertain && !closing && !loading && ready && !editBusy && !createBusy && profile?.role === 'manager' && location.origin === ORIGIN && Boolean(editTarget?.active && editBinding && editTarget.id !== profile.id) && $('editUserDialog').open && $('editName').value.trim() === editTarget.full_name && $('editPhone').value.trim() === (editTarget.phone ?? '') && p.length >= 6 && new TextEncoder().encode(p).length <= 72 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && p === $('resetConfirm').value;
+}
+function updateReset() {
+    $('resetSubmit').disabled = !resetAllowed();
+    $('resetPassword').disabled = $('resetConfirm').disabled = editBusy || !resetAuthorized || resetUncertain || !editTarget?.active || editTarget.id === profile?.id;
+}
+for (const id of ['resetPassword','resetConfirm']) $(id).addEventListener('input', updateReset);
+$('resetSubmit').addEventListener('click', async () => {
+    if (!resetAllowed() || !confirm('Redefinir senha e invalidar sessões anteriores?')) return;
+    const target = editTarget, expected = editBinding, password = $('resetPassword').value;
+    editBusy = true; lockEditForm(true);
+    let sent = false, ok = false;
+    try {
+        const health = await request({action:'health'}, expected);
+        if (health.capabilities?.password_reset !== true || closing || editTarget !== target || !$('editUserDialog').open) throw new Error('blocked');
+        sent = true;
+        const data = await request({action:'password_reset',user_id:target.id,temporary_password:password,confirm_password:password,expected_actor_id:expected.actorId,expected_session_id:expected.sessionId,expected_organization_id:expected.organizationId,expected_updated_at:target.updated_at},expected);
+        if (data.user_id !== target.id || data.must_change_password !== true || data.requires_new_login !== true || data.operational_access !== false) throw new Error('unconfirmed');
+        ok = true;
+    } catch {
+        resetAuthorized = false; if (sent) resetUncertain = true;
+        if (!closing) editMessage(sent ? 'Redefinição não confirmada. Não repita; consulte a fila e solicite verificação administrativa.' : 'Redefinição indisponível. Nenhuma solicitação enviada.');
+    } finally {
+        $('resetPassword').value = ''; $('resetConfirm').value = ''; editBusy = false;
+        if (!closing) lockEditForm(false);
+    }
+    if (ok && !closing) { closeEditUser(); await refreshUsers(); if (!closing) message('Senha temporária redefinida. Troca obrigatória no próximo acesso.'); }
+});
+const auditPages = {history:1,operations:1};
+let auditBusy = false;
+async function loadAudit(kind, page) {
+    if (auditBusy || closing || !ready || editBusy || createBusy || page < 1 || page > 10000) return;
+    auditBusy = true;
+    const output = $(kind+'Result'); output.textContent = 'Consultando…';
+    try {
+        const data = await request(kind === 'history' ? {action:'history',page,filter_action:$('historyFilter').value || null} : {action:'password_operations',page});
+        const records = kind === 'history' ? data.history : data.operations;
+        if (!Array.isArray(records) || !Number.isSafeInteger(data.total) || data.page !== page) throw new Error('invalid');
+        auditPages[kind] = page;
+        output.textContent = `Página ${page} | Total: ${data.total}\n` + records.map(r => kind === 'history' ? `${r.created_at} | ${r.action} | ${r.target_name ?? '—'} | Gestor: ${r.performed_by_name ?? '—'} | ${r.reason ?? ''}` : `${r.user_name ?? '—'} | ${r.operation_type} | ${r.status} | ${r.requires_attention ? 'Requer atenção' : 'Em acompanhamento'}`).join('\n');
+        $(kind+'Prev').disabled = page <= 1; $(kind+'Next').disabled = page * 50 >= data.total;
+    } catch { output.textContent = 'Consulta indisponível.'; }
+    finally { auditBusy = false; }
+}
+for (const kind of ['history','operations']) {
+    $(kind+'Load').addEventListener('click', () => loadAudit(kind,1));
+    $(kind+'Prev').addEventListener('click', () => loadAudit(kind,auditPages[kind]-1));
+    $(kind+'Next').addEventListener('click', () => loadAudit(kind,auditPages[kind]+1));
+    $(kind+'Prev').disabled = $(kind+'Next').disabled = true;
+}
