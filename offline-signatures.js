@@ -1,3 +1,4 @@
+import {reportPhotoLabel} from './photo-report.js';
 const $=id=>document.getElementById(id), id=new URLSearchParams(location.search).get('id');
 const key='atma-v146-signatures', localKey='atma-v146-local';
 const read=()=>JSON.parse(localStorage.getItem(key)||'{}');
@@ -42,7 +43,7 @@ async function content(c,hash,archived=false){
  }
  async function gallery(title,files,historical=false){
  const photos=group(box,title);if(!files.length)photos.append(el('p','Nenhuma fotografia registrada.'));const grid=el('div');grid.className='report-photos';photos.append(grid);
- for(const f of files){const card=el('figure');card.append(el('strong',translated(f.photo_type)));const associated=historical?(c.preventive_revisions||[]).filter(r=>(r.photos_snapshot||[]).some(p=>p.photo_id===f.id)).map(r=>`Atividade ${r.task_snapshot?.position}, revisão ${r.revision_number}`):(c.preventive_tasks||[]).filter(t=>(t.photo_ids||[]).includes(f.id)).map(t=>`Atividade ${t.position}`);const caption=el('figcaption',[f.caption||'Sem legenda',...associated,...(c.checklist_photo_links||[]).filter(l=>l.photo_id===f.id).map(l=>`Checklist: ${l.question} | revisão ${l.revision} | ${l.is_current?'vigente':'histórica'}`)].join(' · '));card.append(caption);grid.append(card);const url=prepared.images[f.storage_path];if(!url)throw Error('Fotografia não preparada.');const img=el('img');img.alt=f.caption||'Evidência fotográfica';img.src=url;card.insertBefore(img,caption);await img.decode();}
+ for(const f of files){const label=reportPhotoLabel(c,f,historical);const card=el('figure');card.append(el('strong',label.title));const caption=el('figcaption',label.caption);card.append(caption);grid.append(card);const url=prepared.images[f.storage_path];if(!url)throw Error('Fotografia não preparada.');const img=el('img');img.alt=label.caption;img.src=url;card.insertBefore(img,caption);await img.decode();}
  }
  await gallery('Evidências fotográficas',c.photos||[]);
  if(c.historical_photos?.length)await gallery('Evidências históricas',c.historical_photos,true);

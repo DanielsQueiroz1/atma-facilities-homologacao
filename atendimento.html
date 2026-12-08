@@ -315,8 +315,9 @@ h2{
 
 </section>
 <section id="photo-panel" hidden>
-<h2>Registro fotográfico</h2><p>Adicione evidências antes, durante e depois da manutenção.</p>
-<button id="photo-button" type="button">Abrir registro fotográfico</button>
+<h2>Registro fotográfico</h2>
+<p id="photo-guidance" hidden>Fotografias opcionais: Antes, Durante e Depois.</p>
+<button id="photo-button" type="button">Fotografias da OS</button>
 </section>
 <!-- RELATORIO TECNICO -->
 
@@ -458,6 +459,7 @@ async function loadReturnNotice(){
             }catch(e){$('return-checklist').textContent='Não foi possível consultar as atividades. Atualize a página.';}
             return;
         }
+        if(current.maintenance_type === 'corrective') return;
         try{
             const revisions = check(await supabase.from('checklist_executions')
                 .select('revision,status,revision_requested_at,revision_requested_by,revision_reason')
@@ -477,6 +479,14 @@ async function loadReturnNotice(){
 async function loadChecklistStatus(){
 
     if(!current || checklistLoading) return;
+
+    if(current.maintenance_type === 'corrective'){
+        preventiveMode = false;
+        $('photo-guidance').hidden = false;
+        $('checklist-panel').hidden = true;
+        $('preventive-panel').hidden = true;
+        return;
+    }
 
     checklistLoading = true;
     preventiveReady = false;
@@ -803,7 +813,8 @@ async function init(){
                 started_at,
                 customer_id,
                 equipment_id,
-                signature_required
+                signature_required,
+                maintenance_type
             `)
             .eq('technician_id',profile.id)
             .eq('organization_id',profile.organization_id)
