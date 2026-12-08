@@ -236,6 +236,7 @@ async function assertNoPendingPhotos(order){
 
 
 import {supabase, CHECKLIST_TEMPLATE_ID as TEMPLATE_ID} from './supabase.js';
+import {compressPhoto, photoPicker, readPhotos, topicStorageType, uploadPhoto} from './topic-photo.js';
 
 const $ = id => document.getElementById(id);
 
@@ -303,7 +304,7 @@ function updateProgress(){
     $('progress-bar').style.width = percent + '%';
 
     $('complete').disabled =
-        busy || photoDrafts.size > 0 || !photoReady ||
+        busy || photoDrafts.size > 0 ||
         total === 0 ||
         completed !== total ||
         dirty.size > 0 ||
@@ -333,48 +334,94 @@ function refreshControls(){
     updateProgress();
 }
 
-async function compressPhoto(file){
- if(!file?.type.startsWith('image/')||file.size>30*1024*1024||file.size<=0)throw Error('Selecione uma imagem de até 30 MB.');
- const url=URL.createObjectURL(file);
- try{const img=new Image();img.src=url;await img.decode();let scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement('canvas');
-  for(let i=0;i<5;i++){canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Não foi possível preparar a imagem.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);for(const q of [.82,.65,.45]){const b=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));if(b&&b.type==='image/jpeg'&&b.size>0&&b.size<=2097152)return b;}scale*=.75;}
-  throw Error('Não foi possível comprimir a imagem para até 2 MB.');
- }finally{URL.revokeObjectURL(url);}
-}
-
-
 async function fetchEvidence(){
  photoReady=false;
  const [a,b]=await Promise.all([
- supabase.from('checklist_item_photos').select('item_id,photo_id,photo_type').eq('execution_id',execution.id),
- supabase.from('work_order_photos').select('id,photo_type,caption,storage_path').eq('work_order_id',current.id).eq('technician_id',photoProfile.id).is('deleted_at',null)]);
- photoLinks=check(a);photoRows=check(b);photoReady=true;
+ supabase.from('checklist_item_photos') .select('item_id,photo_id').eq('execution_id',execution.id),
+ readPhotos(()=>supabase.from('work_order_photos').select('id,caption,storage_path').eq('work_order_id',current.id).eq('technician_id',photoProfile.id).is('deleted_at',null).order('id'))]);
+ photoLinks=check(a);photoRows=b;photoReady=true;
 }
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
 function makePhotoPanel(item){
- const root=el('div');root.className='cip-panel';root.append(el('h4','Fotografias do tópico — opcionais'));
- const status=el('p');status.setAttribute('role','status');root.append(status);
- const slots=el('div');slots.className='cip-grid';root.append(slots);
- const refreshButton=el('button','Atualizar fotografias');refreshButton.type='button';root.append(refreshButton);
- async function run(fn){if(busy)return;busy=true;refreshControls();try{await fn();}catch(e){status.textContent=e.message||String(e);}finally{busy=false;refreshControls();}}
- refreshButton.onclick=()=>run(async()=>{await fetchEvidence();status.textContent='Fotografias atualizadas.';});
- function refresh(){
- refreshButton.disabled=busy;slots.replaceChildren();
- if(!photoReady){status.textContent='Não foi possível consultar evidências. Atualize as fotografias.';return;}
- for(const type of ['before','after']){
- const key=item.id+':'+type, d=photoDrafts.get(key), l=photoLinks.find(x=>x.item_id===item.id&&x.photo_type===type), f=photoRows.find(x=>x.id===l?.photo_id);
- const box=el('div');box.className='cip-slot';box.append(el('strong',type==='before'?'Antes':'Depois'));slots.append(box);
- const editable=!busy&&execution.status==='draft';
- function button(text,fn,disabled=false){const b=el('button',text);b.type='button';b.disabled=disabled;b.onclick=fn;box.append(b);return b;}
- if(l&&!d){box.append(el('p',f?.caption||'Sem legenda'));button('Visualizar foto',async()=>{try{if(!f)throw Error('Fotografia indisponível');const s=check(await bucket.createSignedUrl(f.storage_path,120));const img=el('img');img.alt='Evidência';img.src=s.signedUrl;box.append(img);}catch(e){status.textContent=e.message;}},busy);
- if(execution.status==='draft')button('Desvincular',()=>{if(!confirm('Remover vínculo sem excluir a fotografia?'))return;run(async()=>{check(await supabase.rpc('unlink_checklist_item_photo',{p_execution_id:execution.id,p_item_id:item.id,p_photo_id:l.photo_id}));await fetchEvidence();status.textContent='Vínculo removido.';});},!editable);continue;}
- if(d){const img=el('img');img.src=d.url;img.alt='Prévia';box.append(img);const caption=el('input');caption.placeholder='Legenda opcional';caption.maxLength=500;caption.value=d.caption||'';caption.disabled=!editable||d.attempted;caption.oninput=()=>{d.caption=caption.value;};box.append(caption);
- button(d.attempted?'Tentar novamente':'Salvar e vincular',()=>run(async()=>{if(!d.attempted){d.caption=d.caption?.trim()||null;d.path=`${photoProfile.organization_id}/${current.id}/${type}/${crypto.randomUUID()}.jpg`;d.attempted=true;}if(!d.uploaded){const r=await bucket.upload(d.path,d.blob,{contentType:'image/jpeg',upsert:false});if(!r.error)d.uploaded=true;}const r=check(await supabase.rpc('register_checklist_item_photo',{p_execution_id:execution.id,p_item_id:item.id,p_photo_type:type,p_storage_path:d.path,p_caption:d.caption}));if(!r?.success)throw Error('Registro não confirmado');URL.revokeObjectURL(d.url);photoDrafts.delete(key);await fetchEvidence();status.textContent='Fotografia vinculada.';}),!editable);
- button('Descartar seleção',()=>{if(d.attempted&&!confirm('Descartar? Um arquivo enviado sem registro pode exigir limpeza administrativa.'))return;URL.revokeObjectURL(d.url);photoDrafts.delete(key);refreshControls();},busy);continue;}
- box.append(el('p','Sem fotografia'));if(execution.status!=='draft')continue;
- for(const camera of [true,false]){const input=el('input');input.type='file';input.accept='image/*';input.hidden=true;if(camera)input.setAttribute('capture','environment');box.append(input);button(camera?'Tirar foto':'Galeria',()=>input.click(),!editable);input.onchange=()=>{const file=input.files?.[0];if(!file)return;run(async()=>{const blob=await compressPhoto(file);photoDrafts.set(key,{blob,url:URL.createObjectURL(blob),caption:'',attempted:false,uploaded:false});status.textContent='Confira a prévia e salve.';});};}
- const choice=el('select');const empty=el('option','Selecionar foto da OS');empty.value='';choice.append(empty);for(const row of photoRows.filter(r=>r.photo_type===type&&!photoLinks.some(l=>l.photo_id===r.id))){const opt=el('option',row.caption||'Sem legenda — '+row.id.slice(0,8));opt.value=row.id;choice.append(opt);}choice.disabled=!editable;box.append(choice);button('Vincular existente',()=>{const id=choice.value;if(!id)return;run(async()=>{check(await supabase.rpc('link_checklist_item_photo',{p_execution_id:execution.id,p_item_id:item.id,p_photo_id:id}));await fetchEvidence();status.textContent='Fotografia vinculada.';});},!editable);
+ const root=el('div');root.className='cip-panel';
+ const content=el('div');const status=el('p');status.setAttribute('role','status');
+ root.append(el('h4','Fotografia do tópico'),status,content);
+ const args={p_execution_id:execution.id,p_item_id:item.id};
+ const button=(label,action,parent=content)=>{
+  const b=el('button',label);b.type='button';b.disabled=busy;b.onclick=action;parent.append(b);
+ };
+ async function run(action){
+  if(busy||execution.status!=='draft')return;
+  busy=true;refreshControls();
+  try{await action();}catch(e){status.textContent=e.message;}
+  finally{busy=false;refreshControls();}
  }
+ async function savePhoto(file){
+  let draft=photoDrafts.get(item.id);
+  if(file){
+   const blob=await compressPhoto(file);
+   const path=`${photoProfile.organization_id}/${current.id}/${topicStorageType}/${crypto.randomUUID()}.jpg`;
+   draft={blob,path};photoDrafts.set(item.id,draft);
+  }
+  await fetchEvidence();
+  const linked=photoLinks.filter(l=>l.item_id===item.id);
+  if(linked.length){
+   if(!photoRows.some(f=>f.storage_path===draft.path&&linked.some(l=>l.photo_id===f.id)))
+    throw Error('Já existe fotografia vinculada a este tópico.');
+  }else{
+   await uploadPhoto(bucket,draft.path,draft.blob);
+   const result=check(await supabase.rpc('register_checklist_item_photo',{
+    ...args,p_photo_type:topicStorageType,p_storage_path:draft.path,p_caption:item.question.slice(0,500)
+   }));
+   if(!result?.success)throw Error('Registro não confirmado.');
+  }
+  photoDrafts.delete(item.id);
+  await fetchEvidence();status.textContent='Fotografia vinculada.';
+ }
+ function refresh(){
+  content.replaceChildren();
+  const draft=photoDrafts.get(item.id);
+  if(draft){
+   button('Tentar envio novamente',()=>run(()=>savePhoto()));
+   button('Descartar seleção',()=>{photoDrafts.delete(item.id);refreshControls();});
+   return;
+  }
+  if(!photoReady){
+   status.textContent='Fotografias indisponíveis.';
+   button('Recarregar fotografias',()=>run(async()=>{await fetchEvidence();status.textContent='';}));
+   return;
+  }
+  const linked=photoLinks.filter(l=>l.item_id===item.id);
+  for(const link of linked){
+   const photo=photoRows.find(f=>f.id===link.photo_id), card=el('div');card.className='cip-slot';
+   card.append(el('strong',item.question));content.append(card);
+   if(photo)button('Visualizar fotografia',async event=>{
+    const view=event.currentTarget;view.disabled=true;
+    try{
+     const signed=check(await bucket.createSignedUrl(photo.storage_path,120));
+     const img=el('img');img.src=signed.signedUrl;img.alt=item.question;card.append(img);view.remove();
+    }catch(e){status.textContent=e.message;view.disabled=false;}
+   },card);
+   else card.append(el('p','Fotografia indisponível.'));
+   if(execution.status==='draft')button('Desvincular',()=>{
+    if(!confirm('Remover o vínculo com este tópico?'))return;
+    run(async()=>{
+     check(await supabase.rpc('unlink_checklist_item_photo',{...args,p_photo_id:link.photo_id}));
+     await fetchEvidence();status.textContent='Vínculo removido.';
+    });
+   },card);
+  }
+  if(linked.length||busy||execution.status!=='draft')return;
+  content.append(photoPicker({
+   photos:photoRows.filter(photo=>!photoLinks.some(link=>link.photo_id===photo.id)),
+   onFile:file=>run(()=>savePhoto(file)),
+   onExisting:id=>run(async()=>{
+    await fetchEvidence();
+    if(photoLinks.some(link=>link.item_id===item.id))throw Error('Já existe fotografia vinculada a este tópico.');
+    check(await supabase.rpc('link_checklist_item_photo',{...args,p_photo_id:id}));
+    await fetchEvidence();status.textContent='Fotografia vinculada.';
+   })
+  }));
  }
  photoPanels.set(item.id,{refresh});refresh();return root;
 }
@@ -418,6 +465,7 @@ async function init(){
                 os_number,
                 title,
                 status,
+                maintenance_type,
                 customer_id,
                 equipment_id
             `)
@@ -433,7 +481,7 @@ async function init(){
         return;
     }
 
-    const preventiveTasks=check(await supabase.from('work_order_preventive_tasks').select('id').eq('work_order_id',current.id).limit(1));
+    const preventiveTasks=current.maintenance_type==='corrective'?[]:check(await supabase.from('work_order_preventive_tasks').select('id').eq('work_order_id',current.id).limit(1));
     if(preventiveTasks.length){location.replace('./execucao_preventiva.html?id='+encodeURIComponent(current.id));return;}
 
     $('back').href =
@@ -489,6 +537,11 @@ async function init(){
             .maybeSingle()
     );
 
+    if(!execution && current.maintenance_type==='corrective'){
+        message('Esta OS corretiva não exige checklist. Continue no atendimento.');
+        return;
+    }
+
     if(execution){
 
         await loadChecklist();
@@ -506,6 +559,7 @@ async function init(){
 }
 
 $('start').addEventListener('click',async()=>{
+    if(current?.maintenance_type==='corrective')return;
 
     $('start').disabled = true;
 

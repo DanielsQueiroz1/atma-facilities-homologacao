@@ -1,4 +1,5 @@
 import {supabase} from './supabase.js';
+import {reportPhotoGroups, reportPhotoLabel} from './photo-report.js';
 import {requireManager} from './access_guard.js?v=17.13f19e4c';
 
 const check=r=>{if(r.error)throw r.error;return r.data;};
@@ -33,8 +34,19 @@ async function load(id,profile){
  w.technician_id?supabase.from('profiles').select('full_name').eq('id',w.technician_id).eq('organization_id',profile.organization_id).single().then(check):null,
  all(()=>supabase.from('checklist_executions').select('*').eq('work_order_id',id).eq('is_current',true).order('id')),
  all(()=>supabase.from('work_order_photos').select('*').eq('work_order_id',id).eq('organization_id',profile.organization_id).is('deleted_at',null).order('id'))]);
- const checklists=[];for(const e of executions){const [items,answers]=await Promise.all([all(()=>supabase.from('checklist_items').select('*').eq('template_id',e.template_id).order('position').order('id')),all(()=>supabase.from('checklist_answers').select('*').eq('execution_id',e.id).order('id'))]);const map=new Map(answers.map(a=>[a.item_id,a]));checklists.push({notes:e.notes,items:items.map(i=>({...i,...map.get(i.id)}))});}
- return {w,d:{},c:{work_order:w,report:r,customer,equipment,technician,checklists,photos},mode:w.status==='completed'&&r.status==='approved'?'LEGADO - SEM ARQUIVO ASSINADO':'RASCUNHO - NÃO APROVADO'};
+ const checklists=[], checklist_photo_links=[];
+ for(const execution of executions){
+  const [items,answers,links]=await Promise.all([
+   all(()=>supabase.from('checklist_items').select('*').eq('template_id',execution.template_id).order('position').order('id')),
+   all(()=>supabase.from('checklist_answers').select('*').eq('execution_id',execution.id).order('id')),
+   all(()=>supabase.from('checklist_item_photos').select('item_id,photo_id').eq('execution_id',execution.id).order('item_id').order('photo_id'))
+  ]);
+  const map=new Map(answers.map(answer=>[answer.item_id,answer]));
+  const titles=new Map(items.map(item=>[item.id,item.question]));
+  checklists.push({notes:execution.notes,items:items.map(item=>({...item,...map.get(item.id)}))});
+  checklist_photo_links.push(...links.map(link=>({...link,question:titles.get(link.item_id)})));
+ }
+ return {w,d:{},c:{work_order:w,report:r,customer,equipment,technician,checklists,photos,checklist_photo_links},mode:w.status==='completed'&&r.status==='approved'?'LEGADO - SEM ARQUIVO ASSINADO':'RASCUNHO - NÃO APROVADO'};
 }
 async function photoData(path,expectedSize){const b=check(await supabase.storage.from('work-order-photos').download(path));if(expectedSize!=null&&b.size!==Number(expectedSize))throw Error('Tamanho da fotografia divergente.');const u=URL.createObjectURL(b);try{const img=new Image();img.src=u;await img.decode();const scale=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85);}finally{URL.revokeObjectURL(u);}}
 async function build({w,d,c,mode,fingerprint},existing){
@@ -87,10 +99,9 @@ async function build({w,d,c,mode,fingerprint},existing){
  async function gallery(heading,photos,historical=false){
   section(heading,photos.length?69:8);if(!photos.length)text('Nenhuma fotografia registrada.');
   for(let i=0;i<photos.length;i+=2){const pair=photos.slice(i,i+2),cards=[];
-   for(const f of pair){let data=null;const code=preventive?(historical?historicalPhotos:currentPhotos).get(f.id):null;const title=(code?code+' | ':'')+tr(f.photo_type);
+   for(const f of pair){let data=null;const code=preventive?(historical?historicalPhotos:currentPhotos).get(f.id):null;const label=reportPhotoLabel(c,f,historical);const title=(code?code+' | ':'')+label.title;
     try{data=await photoData(f.storage_path,preventive?f.file_size:null);}catch(e){warnings.push('Fotografia indisponível: '+title);}
-    const associations=preventive?(historical?revisions.filter(r=>r.photos_snapshot.some(p=>p.photo_id===f.id)).map(r=>`Ativ. ${r.task_snapshot.position}, rev. ${r.revision_number}`):tasks.filter(t=>(t.photo_ids||[]).includes(f.id)).map(t=>`Ativ. ${t.position}`)):[];
-    cards.push({data,title,caption:lines([f.caption||'Sem legenda',...(c.checklist_photo_links||[]).filter(l=>l.photo_id===f.id).map(l=>`Checklist: ${l.question} | revisão ${l.revision} | ${l.is_current?'vigente':'histórica'}`),associations.length?associations.join('; '):preventive?'Evidência geral da OS':null].filter(Boolean).join(' | '),82)});
+    cards.push({data,title,caption:lines(label.caption,82)});
    }
    const maxLines=Math.max(...cards.map(x=>x.caption.length));room(65+Math.min(maxLines,8)*4);const start=y;
    for(const [j,k] of cards.entries()){const x=15+j*92;font(10,true);pdf.text(k.title,x,start+4);pdf.setDrawColor(220);pdf.rect(x,start+7,88,51);if(k.data)fitted(k.data,'JPEG',x+2,start+9,84,47);else{font();pdf.text('Fotografia indisponível',x+3,start+32);}font();pdf.text(k.caption.slice(0,8),x+2,start+63);}
@@ -98,7 +109,11 @@ async function build({w,d,c,mode,fingerprint},existing){
   }
  }
  if(preventive){await gallery('07 | Evidências vigentes',c.photos);await gallery('08 | Evidências históricas (não vigentes)',c.historical_photos,true);}
- else{const photos=[...(c.photos||[])].sort((a,b)=>['before','during','after'].indexOf(a.photo_type)-['before','during','after'].indexOf(b.photo_type));await gallery('05 | Evidências fotográficas',photos);}
+ else{
+  for(const [phase,photos] of reportPhotoGroups(c)){
+   await gallery(phase?'05 | Evidências fotográficas — '+phase:'05 | Evidências fotográficas',photos);
+  }
+ }
  const signatures=[['technician','Técnico responsável'],['client','Cliente']].map(([key,label])=>({label,s:d[key]}));
  section(preventive?'09 | Assinaturas eletrônicas':'06 | Assinaturas eletrônicas',49);room(49);const sy=y;
  for(const [i,{label,s}] of signatures.entries()){const x=15+i*92;font(10,true);pdf.text(label,x,sy+4);pdf.setDrawColor(210);pdf.rect(x,sy+7,88,29);if(s?.type==='handwritten'){if(!s.signature_base64||s.mime_type!=='image/png')throw Error('Imagem de assinatura ausente ou inválida.');fitted('data:image/png;base64,'+s.signature_base64.replace(/\s/g,''),'PNG',x+2,sy+9,84,25);}else{font();pdf.text(s?.type==='exception'?'Ausência justificada':(w.signature_required===false?'Não exigida nesta OS':'Sem assinatura válida'),x+44,sy+22,{align:'center'});}}
